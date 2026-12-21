@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ARCHIVE</title>
+  <title>Oman Archive</title>
 
   <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -202,7 +202,7 @@
     <!-- Topbar -->
     <header class="topbar eng">
       <div class="brand">
-        <div class="brand-name" id="mainBrandName">ARCHIVE // a</div>
+        <div class="brand-name" id="mainBrandName">Oman Archive // a</div>
       </div>
       <div class="search-row">
         <label class="search"><input id="searchInput" type="search" placeholder="Search..."></label>
@@ -225,14 +225,14 @@
       </ul>
       <p class="float_clear"></p>
       <div id="copyright" class="eng">
-        <p>all images and content</p><p>©archive</p>
+        <p>all images and content</p><p>© Oman Archive</p>
       </div>
     </div>
 
     <!-- World Map View -->
     <section class="map-view" id="mapView" aria-label="world map">
       <header class="map-header eng">
-        <div class="brand-name" id="mapBrandName">ARCHIVE // a // GEOGRAPHY</div>
+        <div class="brand-name" id="mapBrandName">Oman Archive // a // GEOGRAPHY</div>
         <p class="btn_go_main eng" id="closeMapBtn" title="Back">메인페이지로 이동</p>
       </header>
       <div id="mapContainer"></div>
@@ -538,8 +538,8 @@
     const editImageField = document.getElementById("editImageField");
 
     function updateRealmUI() {
-      document.getElementById("mainBrandName").textContent = currentRealm === 'a' ? 'ARCHIVE // a' : 'ARCHIVE // e';
-      document.getElementById("mapBrandName").textContent = currentRealm === 'a' ? 'ARCHIVE // a // GEOGRAPHY' : 'ARCHIVE // e // GEOGRAPHY';
+      document.getElementById("mainBrandName").textContent = currentRealm === 'a' ? 'Oman Archive // a' : 'Oman Archive // e';
+      document.getElementById("mapBrandName").textContent = currentRealm === 'a' ? 'Oman Archive // a // GEOGRAPHY' : 'Oman Archive // e // GEOGRAPHY';
       
       const lbl1 = currentRealm === 'a' ? 'Building Name' : 'Title';
       const lbl2 = currentRealm === 'a' ? 'Architect / Designer' : 'Curator / Speaker';

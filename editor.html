@@ -7,11 +7,33 @@
 body{max-width:900px;margin:5vh auto;padding:0 6%;font:15px/1.75 system-ui;color:#222}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid;padding-bottom:16px}a{color:inherit;text-decoration:none}header a{font:italic 28px Georgia}main{padding:9vh 0}h1{font:clamp(48px,9vw,82px)/1 Georgia;margin:0 0 36px;letter-spacing:-.045em}p{max-width:510px;word-break:keep-all;color:#555}button{font:inherit;background:#222;color:white;padding:11px 24px;border:0;cursor:pointer;margin:12px 0}button:disabled{opacity:.5}small{color:#888}footer{border-top:1px solid #ddd;padding-top:16px}
 </style></head><body>
 <header><a href="/">Oman Archive</a><span>Editor</span></header>
-<main><h1>Sign in</h1><p>아카이브를 관리할 Google 계정으로 로그인해 주세요. 계정 확인 후 소유자에게만 편집 권한을 연결합니다.</p>
-<button disabled id="login">Google로 로그인</button><button hidden id="logout">로그아웃</button>
-<p role="status" id="note">로그인 준비 중…</p><small>이 페이지에서는 기록과 사진을 변경하지 않습니다.</small></main>
-<footer><a href="/">← Archive</a></footer>
-<script type="module">
+<main>
+<style>
+main{padding:6vh 0}h1{font-size:clamp(42px,7vw,72px);margin-bottom:24px}
+#note{color:#864326;max-width:100%}input,select,textarea{display:block;background:white;border:1px solid #ddd;padding:11px;width:100%;box-sizing:border-box;font:15px/1.6 system-ui;color:#222;border-radius:0}label{display:block;margin:14px 0 6px;color:#525252;font-size:13px}fieldset{border:none;padding:0;margin:0;min-width:0}button{font-size:14px;padding:9px 17px}#logout,#export{background:white;color:#555;border:1px solid #ddd}#desk:not([hidden]){display:grid;grid-template-columns:1fr 2fr;gap:6%}aside{min-width:0}textarea{resize:vertical}.off{color:#777}#feedback{font-size:14px;color:#85441e}#view{text-decoration:underline}
+@media(max-width:650px){#desk:not([hidden]){display:block}main{padding:32px 0}aside{padding-bottom:12px;border-bottom:1px solid #ccc}}
+</style>
+<h1>Editor</h1><button id="login" disabled>Google로 로그인</button>
+<button hidden id="logout">Sign out</button> <button hidden id="export">Export records ↓</button>
+<p role="status" id="note">로그인 준비 중…</p>
+<section hidden id="desk"><aside>
+<label for="category">Collection</label><select id="category"><option value="a">Architecture</option><option value="e">Exhibitions</option><option value="f">Furniture</option><option value="b">Books</option><option value="o">Objects</option></select>
+<label for="record">Record</label><select id="record"></select>
+<p><a id="view" target="_blank" rel="noopener">View collection ↗</a></p>
+<small>사진과 도면은 원본 링크를 사용해. 기존 갤러리와 도면 파일은 유지돼.</small>
+</aside>
+<form id="form"><fieldset id="fields" disabled>
+<label>Title · 원제<input required maxlength="300" name="field1"></label>
+<label>Creator · 설계자, 디자이너, 작가<input maxlength="400" name="field2"></label>
+<label>Details · 장소, 연도, 공식 치수<input maxlength="500" name="field3"></label>
+<label>Coordinates · 위도, 경도<input name="coords" placeholder="35.123, 128.456" maxlength="80"></label>
+<label>Cover · 이미지 주소<input name="photo" type="url" placeholder="https://" maxlength="4096"></label>
+<label>Reference · 공식 출처<input name="source" type="url" placeholder="https://" maxlength="4096"></label>
+<label>Notes · 한글 감상<textarea name="desc" rows="6" maxlength="15000"></textarea></label>
+<p class="off">저장하면 즉시 공개돼. 비공개 메모는 넣지 마.</p>
+<button type="submit" id="save">Publish</button>
+</fieldset><p role="status" id="feedback"></p></form></section></main>
+<footer><a href="/">← Oman Archive</a></footer><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,setPersistence,inMemoryPersistence} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     const firebaseConfig = {
@@ -23,22 +45,112 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,setPersistence,inMemo
       appId: "1:1046153076684:web:d5a27541d4b4e75febc769",
       measurementId: "G-81LYQ062E1"
     };
-const login=document.querySelector('#login'),logout=document.querySelector('#logout'),note=document.querySelector('#note');
-try{
- const auth=getAuth(initializeApp(firebaseConfig));
- await setPersistence(auth,inMemoryPersistence);
- const provider=new GoogleAuthProvider();
- provider.setCustomParameters({prompt:'select_account'});
- login.disabled=false;note.textContent='이 탭을 닫으면 로그인이 종료됩니다.';
- login.onclick=async()=>{
-  login.disabled=true;
-  try{
-   const {user}=await signInWithPopup(auth,provider);
-   login.hidden=true;logout.hidden=false;
-   note.textContent='계정 확인 완료 · '+user.email+' · 편집 권한 연결 대기 중';
-  }catch(e){note.textContent='로그인하지 못했습니다. 팝업 허용 여부를 확인해 주세요. '+e.code}
-  finally{login.disabled=false}
- };
- logout.onclick=async()=>{await signOut(auth);logout.hidden=true;login.hidden=false;note.textContent='로그아웃했습니다.'};
-}catch(e){note.textContent='로그인 준비 실패 · '+e.code}
+
+import {getFirestore,collection,doc,getDocsFromServer,getDocFromServer,runTransaction} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+const $=id=>document.getElementById(id);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const form=$('form'),record=$('record'),category=$('category');
+const keys=['field1','field2','field3','coords','photo','source','desc'];
+const names=['archive_a','archive_e','archive_f','archive_b','archive_o'];
+let data=new Map(),current='',realm='a',dirty=false,busy=false;
+function lock(state){
+ busy=state;
+ for(const name of ['logout','export','category','record','fields'])$(name).disabled=state;
+}
+function message(s){$('feedback').textContent=s}
+function friendly(e){return e.code==='permission-denied'?'편집 권한을 확인할 수 없어.':e.code==='resource-exhausted'?'사용 한도에 도달했어. 저장을 멈췄어.':e.code||e.message}
+function fill(id){
+ current=id;record.value=id;
+ const row=data.get(id)||{};
+ for(const key of keys){const input=form.elements.namedItem(key);input.value=row[key]||'';input.readOnly=key==='photo'&&!!row.photo&&!/^https:\/\//i.test(row.photo)}
+ $('save').textContent=id?'Save changes':'Publish';dirty=false;message('');
+}
+function options(id){
+ record.replaceChildren(new Option('+ New record',''));
+ for(const [key,row] of data)record.add(new Option(row.field1||key,key));
+ fill(id);
+}
+async function load(code){
+ lock(true);
+ try{
+  const snap=await getDocsFromServer(collection(db,'archive_'+code));
+  data=new Map(snap.docs.map(d=>[d.id,d.data()]));realm=code;category.value=code;
+  $('view').href='/?collection='+code;options('');$('desk').hidden=false;
+  $('note').textContent='Owner · '+data.size+' records';
+ }catch(e){category.value=realm;$('note').textContent=friendly(e)}
+ finally{lock(false)}
+}
+const leave=()=>!dirty||confirm('저장하지 않은 내용을 닫을까?');
+form.oninput=()=>{dirty=true;message('')};
+window.onbeforeunload=e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}};
+category.onchange=()=>{if(leave())load(category.value);else category.value=realm};
+record.onchange=()=>{if(leave())fill(record.value);else record.value=current};
+function payload(){
+ const values={};
+ for(const k of keys){
+  const input=form.elements.namedItem(k);
+  if(input.readOnly)continue;
+  const v=input.value.trim();
+  if(v&&['photo','source'].includes(k)){
+   const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password)throw Error('공개 HTTPS 링크를 입력해.')
+  }
+  values[k]=v;
+ }
+ if(!values.field1)throw Error('제목을 입력해.');
+ if(values.coords){
+  const parts=values.coords.split(',');
+  if(parts.length!==2||parts.some((x,i)=>!x.trim()||!Number.isFinite(+x)||Math.abs(+x)>(i?180:90)))throw Error('위도와 경도를 확인해.');
+ }
+ return values;
+}
+async function publish(tx,ref,before,values){
+ const snap=await tx.get(ref);
+ if(before){
+  if(!snap.exists()||keys.some(k=>snap.data()[k]!==before[k]))throw Error('다른 기기에서 내용이 바뀌었어. 작성 내용을 복사한 뒤 다시 열어줘.');
+  tx.update(ref,values);return {...before,...values};
+ }
+ if(snap.exists())throw Error('기록 번호가 중복됐어.');
+ const row={...values,id:ref.id,createdAt:Date.now(),items:[]};tx.set(ref,row);return row;
+}
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy||!auth.currentUser)return;
+ try{
+  const values=payload(),before=data.get(current);
+  if(!confirm('“'+values.field1+'” 기록을 공개 저장할까?'))return;
+  const ref=doc(db,'archive_'+realm,current||crypto.randomUUID());
+  lock(true);message('저장 중…');
+  const row=await runTransaction(db,tx=>publish(tx,ref,before,values));
+  data.set(ref.id,row);options(ref.id);message('저장 완료');$('note').textContent='Owner · '+data.size+' records';
+ }catch(e){message(friendly(e))}finally{lock(false)}
+};
+$('export').onclick=async()=>{
+ if(!confirm('공개 기록과 이전 컬렉션의 문서 및 사진 링크를 JSON으로 내려받을까? 사진 원본은 제외돼. Firebase 읽기 사용량에 포함돼.'))return;
+ lock(true);
+ try{
+  const backup={};
+  for(const name of [...names,'archive_core','archive_groups','trace_groups']){
+   const snap=await getDocsFromServer(collection(db,name));
+   backup[name]=snap.docs.map(d=>({id:d.id,data:d.data()}));
+  }
+  const a=document.createElement('a');a.download='Oman-Records-'+Date.now()+'.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('note').textContent='기록 파일을 만들었어. 원본 사진은 포함되지 않아.';
+ }catch(e){$('note').textContent=friendly(e)}finally{lock(false)}
+};
+await setPersistence(auth,inMemoryPersistence);
+$('login').disabled=false;$('note').textContent='소유자 Google 계정으로 로그인해. 탭을 닫으면 로그아웃돼.';
+$('login').onclick=async()=>{
+ $('login').disabled=true;
+ try{
+  const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+  const {user}=await signInWithPopup(auth,provider);
+  let locked=false;try{await getDocFromServer(doc(db,'_oman_access','locked'))}catch(e){if(e.code!=='permission-denied')throw e;locked=true}
+  if(!locked)throw Error('소유자 권한 설정 대기 중이야.');
+  await getDocFromServer(doc(db,'_oman_access',user.uid));
+  $('login').hidden=true;$('logout').hidden=false;$('export').hidden=false;
+  await load('a');
+ }catch(e){await signOut(auth);$('note').textContent=friendly(e)}
+ finally{$('login').disabled=false}
+};
+$('logout').onclick=async()=>{if(leave()){dirty=false;await signOut(auth);location.reload()}};
 </script></body></html>

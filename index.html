@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Oman Archive</title>
 
-  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -207,18 +207,16 @@
       <div class="search-row">
         <label class="search"><input id="searchInput" type="search" placeholder="Search..."></label>
         
-        <!-- 🔥 누구나 누를 수 있도록 노출된 Recover Data 버튼 -->
-        <button id="forceRecoverBtn" type="button">Recover Data</button>
-        
-        <button class="add-project" id="addProject" type="button">Add Project</button>
-        <div class="sync-status" id="syncStatus">
-          <span class="sync-dot" id="syncDot"></span> <span id="syncText">Cloud Collection Sync</span>
-        </div>
-      </div>
+<select aria-label="Collection" id="realm"><option value="a">Architecture</option><option value="e">Exhibitions</option><option value="f">Furniture</option><option value="b">Books</option><option value="o">Objects</option></select>
+<a class="add-project" href="/editor.html">Editor</a>
+<style>
+#realm{background:white;color:#444;font:12px Arial;border:0;padding:4px}
+@media(max-width:680px){.topbar{padding:10px 16px;flex-wrap:wrap;height:auto;gap:6px}.search-row{gap:8px}.search input{width:88px}#wrapper{min-width:0;padding-top:45px}#main_image_list li{width:50%}#main_image_list li.gateway{height:40px}#main_image_list li .picture{left:calc(50% - 50px)}#galleryList li img{max-width:86vw;height:42vh}.project-view .inner_wrapper{width:90%;padding:0;margin:10vh auto}#main_image_list li .caption{padding:0 4px}#main_image_list li .caption p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style>      </div>
     </header>
 
     <!-- Main Image List -->
-    <div id="wrapper">
+    <div id="wrapper"><p id="empty" hidden style="text-align:center;padding:36px 0;color:#888">No entries yet.</p>
       <ul id="main_image_list" class="eng">
         <li class="gateway" id="gatewayMap"><a href="javascript:void(0);" title="Open Map">·</a></li>
         <li class="gateway" id="gatewaySwitch"><a href="javascript:void(0);" title="Switch Realm">...</a></li>
@@ -263,80 +261,15 @@
           <p class="meta-line" id="galleryCaptionTitle"></p>
           <p class="sub-line" id="galleryCaptionSub"></p>
           <div class="desc" id="galleryCaptionDesc"></div>
-        </div>
+<a id="source" hidden target="_blank" rel="noopener noreferrer">Reference ↗</a></div>
 
-        <div class="gallery-tools eng">
-          <button id="openEditModalBtn" type="button">Edit / Add Content</button>
-          <button id="deleteCurrentImage" class="delete-slide-btn" type="button">Delete Current Slide</button>
-        </div>
       </div>
     </section>
-
-    <!-- Project Add Modal -->
-    <div class="modal-layer" id="projectModal" aria-hidden="true">
-      <section class="project-modal eng">
-        <header class="modal-head">
-          <h2 id="addModalHeader">Add Project</h2>
-          <button class="modal-close" id="closeProjectModal" type="button">×</button>
-        </header>
-        <form class="project-form" id="projectForm">
-          <label class="image-field" id="imageField">
-            <span class="image-preview" id="imagePreview"></span>
-            <span>+ Click or Paste Main Image (Ctrl+V)</span>
-            <input id="mainImageInput" type="file" accept="image/*">
-          </label>
-          <label class="field"><span id="lblAdd1">Building Name</span> <input id="addInput1" type="text" required></label>
-          <label class="field"><span id="lblAdd2">Architect / Designer</span> <input id="addInput2" type="text" required></label>
-          <label class="field"><span id="lblAdd3">Location & Date</span> <input id="addInput3" type="text" required></label>
-          <label class="field">Location Coordinates (Lat, Lng) <input id="addInput4" type="text" placeholder="35.845, 128.625"></label>
-          <label class="field">Description <textarea id="addInput5" rows="3" placeholder="Detailed description..."></textarea></label>
-          <div class="modal-actions">
-            <button id="cancelProject" type="button">Cancel</button>
-            <button class="submit-project" type="submit">Create</button>
-          </div>
-        </form>
-      </section>
-    </div>
-
-    <!-- Project Edit / Add Content Modal -->
-    <div class="modal-layer" id="editProjectModal" aria-hidden="true">
-      <section class="project-modal eng">
-        <header class="modal-head">
-          <h2>Edit / Add Content</h2>
-          <button class="modal-close" id="closeEditModalBtn" type="button">×</button>
-        </header>
-        <form class="project-form" id="editProjectForm">
-          <label class="image-field" id="editImageField" style="height: 100px;">
-            <span class="image-preview" id="editImagePreview"></span>
-            <span>+ Add Slide Images (Paste multiple times or Select)</span>
-            <input id="editSlideImageInput" type="file" accept="image/*" multiple>
-          </label>
-          <div id="queuedImagesContainer"></div>
-
-          <label class="field"><span id="lblEdit1">Building Name</span> <input id="editInput1" type="text" required></label>
-          <label class="field"><span id="lblEdit2">Architect / Designer</span> <input id="editInput2" type="text" required></label>
-          <label class="field"><span id="lblEdit3">Location & Date</span> <input id="editInput3" type="text" required></label>
-          <label class="field">Location Coordinates <input id="editInput4" type="text"></label>
-          <label class="field">Description <textarea id="editInput5" rows="4"></textarea></label>
-          <div class="modal-actions">
-            <button id="cancelEditProject" type="button">Cancel</button>
-            <button class="submit-project" type="submit">Save Changes</button>
-          </div>
-        </form>
-      </section>
-    </div>
   </main>
 
   <script type="module">
-    // 🔥 비밀 주소 확인 로직 🔥
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('key') === '112233') {
-      document.body.classList.add('is-admin');
-    }
-
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDiUd6pIvY5SWZ2mF-Fm9kOKZK23HYuMN0",
@@ -348,15 +281,13 @@
       measurementId: "G-81LYQ062E1"
     };
 
-    let app, db, storage;
+    let app, db;
     let isCloudConnected = false;
 
     try {
       app = initializeApp(firebaseConfig);
       db = getFirestore(app);
-      storage = getStorage(app);
       isCloudConnected = true;
-      document.getElementById("syncDot").classList.add("is-online");
     } catch (e) {
       console.error("Firebase Error:", e);
     }
@@ -375,121 +306,11 @@
 
     let currentSlideIndex = 0;
     let galleryImages = [];
-    let selectedMainImageFile = null;
-    let pendingSlideFiles = [];
 
     let map = null;
     let mapMarkers = [];
 
     function getCurrentData() { return currentRealm === 'a' ? archProjects : exhiProjects; }
-
-    async function uploadBase64ToStorage(base64String) {
-      try {
-        const response = await fetch(base64String);
-        const blob = await response.blob();
-        const storageRef = ref(storage, `archive_images/legacy_optimized/${crypto.randomUUID()}`);
-        const snapshot = await uploadBytes(storageRef, blob);
-        return await getDownloadURL(snapshot.ref);
-      } catch (e) {
-        return base64String; 
-      }
-    }
-
-    document.getElementById("forceRecoverBtn").addEventListener("click", async () => {
-      if(!confirm("Recover and optimize data from all previous storages? (Please keep the window open until completed)")) return;
-      await recoverFromAllCloudDBs();
-    });
-
-    async function recoverFromAllCloudDBs() {
-      if (!isCloudConnected) return alert("Not connected to Cloud.");
-      try {
-        const btn = document.getElementById("forceRecoverBtn");
-        btn.textContent = "Recovering... (Wait)";
-        btn.style.pointerEvents = "none";
-        btn.style.opacity = "0.5";
-
-        alert("Starting data recovery and optimization from ALL previous storages. This may take a minute. Please do not close the window.");
-        
-        let allArch = [];
-        let allExhi = [];
-
-        const oldRef = doc(db, "archive_groups", "ARCHIVE-DEMO");
-        const oldSnap = await getDoc(oldRef);
-        if (oldSnap.exists()) {
-          const oldData = oldSnap.data().projects || [];
-          allArch = [...allArch, ...oldData];
-        }
-
-        const coreRef = doc(db, "archive_core", "ARCHIVE-DEMO");
-        const coreSnap = await getDoc(coreRef);
-        if (coreSnap.exists()) {
-          const coreData = coreSnap.data();
-          if (coreData.archProjects) allArch = [...allArch, ...coreData.archProjects];
-          if (coreData.exhiProjects) allExhi = [...allExhi, ...coreData.exhiProjects];
-        }
-
-        const uniqueArch = Array.from(new Map(allArch.map(item => [item.id, item])).values());
-        const uniqueExhi = Array.from(new Map(allExhi.map(item => [item.id, item])).values());
-
-        if (uniqueArch.length === 0 && uniqueExhi.length === 0) {
-          alert("No data found to recover.");
-          btn.textContent = "Recover Data";
-          btn.style.pointerEvents = "auto";
-          btn.style.opacity = "1";
-          return;
-        }
-
-        const optimizeProject = async (p, realm, index) => {
-          let newPhotoUrl = p.photo;
-          if (newPhotoUrl && newPhotoUrl.startsWith('data:image')) {
-            newPhotoUrl = await uploadBase64ToStorage(newPhotoUrl);
-          }
-          let optimizedItems = [];
-          if (p.items && p.items.length > 0) {
-            for (let j = 0; j < p.items.length; j++) {
-              let item = p.items[j];
-              if (item.src && item.src.startsWith('data:image')) {
-                item.src = await uploadBase64ToStorage(item.src);
-              }
-              optimizedItems.push(item);
-            }
-          }
-          return {
-            id: p.id,
-            field1: p.field1 || p.title || '',
-            field2: p.field2 || p.architect || '',
-            field3: p.field3 || p.locationYear || p.sub || '',
-            coords: p.coords || '',
-            desc: p.desc || p.description || '',
-            photo: newPhotoUrl,
-            items: optimizedItems,
-            createdAt: p.createdAt || (Date.now() - index * 1000)
-          };
-        };
-
-        for (let i = 0; i < uniqueArch.length; i++) {
-          const optimized = await optimizeProject(uniqueArch[i], 'a', i);
-          await setDoc(doc(db, "archive_a", optimized.id), optimized);
-        }
-
-        for (let i = 0; i < uniqueExhi.length; i++) {
-          const optimized = await optimizeProject(uniqueExhi[i], 'e', i);
-          await setDoc(doc(db, "archive_e", optimized.id), optimized);
-        }
-
-        btn.style.display = "none"; 
-        alert("✅ Data recovery and optimization fully completed!");
-        
-      } catch (err) {
-        console.error("Recovery failed:", err);
-        alert("Error during recovery: " + err.message);
-        const btn = document.getElementById("forceRecoverBtn");
-        btn.textContent = "Recover Data";
-        btn.style.pointerEvents = "auto";
-        btn.style.opacity = "1";
-      }
-    }
-
     let unsub = null;
     function listenToCloud() {
       if (!isCloudConnected) return;
@@ -500,7 +321,7 @@
       unsub = onSnapshot(collection(db, collectionName), (snapshot) => {
         const projects = [];
         snapshot.forEach(docSnap => {
-          projects.push(docSnap.data());
+          projects.push({...docSnap.data(),id:docSnap.id});
         });
 
         projects.sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
@@ -508,7 +329,7 @@
         if (currentRealm === 'a') archProjects = projects;
         else exhiProjects = projects;
 
-        renderProjects();
+        renderProjects();if(mapView.classList.contains("is-open")&&map)renderMapMarkers();
         
         if (activeProject) {
           const curData = getCurrentData();
@@ -518,93 +339,29 @@
             renderGallery(activeProject); 
           }
         }
-      });
-    }
 
-    async function uploadFileToStorage(file) {
-      if (!file) return null;
-      const storageRef = ref(storage, `archive_images/${currentRealm}/` + crypto.randomUUID() + '_' + file.name);
-      const snapshot = await uploadBytes(storageRef, file);
-      return await getDownloadURL(snapshot.ref);
+      },()=>{document.getElementById('searchInput').placeholder='Loading error';});
     }
-
     const galleryView = document.getElementById("galleryView");
     const mapView = document.getElementById("mapView");
     const projectGrid = document.getElementById("main_image_list");
-    const projectModal = document.getElementById("projectModal");
-    const imageField = document.getElementById("imageField");
-    const imagePreview = document.getElementById("imagePreview");
-    const editProjectModal = document.getElementById("editProjectModal");
-    const editImageField = document.getElementById("editImageField");
 
-    function updateRealmUI() {
-      document.getElementById("mainBrandName").textContent = currentRealm === 'a' ? 'Oman Archive // a' : 'Oman Archive // e';
-      document.getElementById("mapBrandName").textContent = currentRealm === 'a' ? 'Oman Archive // a // GEOGRAPHY' : 'Oman Archive // e // GEOGRAPHY';
-      
-      const lbl1 = currentRealm === 'a' ? 'Building Name' : 'Title';
-      const lbl2 = currentRealm === 'a' ? 'Architect / Designer' : 'Curator / Speaker';
-      const lbl3 = currentRealm === 'a' ? 'Location & Date' : 'Location & Date';
-      
-      const ph1 = currentRealm === 'a' ? 'KANSONG ART MUSEUM' : 'Special Exhibition / Seminar';
-      const ph2 = currentRealm === 'a' ? 'Minwoo Im, LiJiao Shan' : 'Jane Doe';
-      const ph3 = currentRealm === 'a' ? 'Daegu, 2026' : 'Seoul, 2026.10.15 - 11.20';
-
-      document.getElementById('lblAdd1').textContent = lbl1;
-      document.getElementById('lblAdd2').textContent = lbl2;
-      document.getElementById('lblAdd3').textContent = lbl3;
-      document.getElementById('addInput1').placeholder = ph1;
-      document.getElementById('addInput2').placeholder = ph2;
-      document.getElementById('addInput3').placeholder = ph3;
-      
-      document.getElementById('lblEdit1').textContent = lbl1;
-      document.getElementById('lblEdit2').textContent = lbl2;
-      document.getElementById('lblEdit3').textContent = lbl3;
-      
-      document.getElementById("addModalHeader").textContent = currentRealm === 'a' ? 'Add Project' : 'Add Exhibition / Forum';
-      document.getElementById("addProject").textContent = currentRealm === 'a' ? 'Add Project' : 'Add Event';
+    const realm=document.querySelector('#realm');
+    function image(src,alt){
+      const el=new Image();el.alt=alt||'';el.loading='lazy';el.referrerPolicy='no-referrer';
+      if(/^https:\/\//i.test(src)||/^data:image\/(jpeg|png|webp|gif);base64,/i.test(src))el.src=src;
+      else el.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240"><rect width="100%" height="100%" fill="#f6f5f1"/><text x="50%" y="52%" text-anchor="middle" fill="#aaa" font-family="Georgia" font-size="19">Oman Archive</text></svg>');
+      return el;
     }
-
-    document.getElementById("gatewaySwitch").addEventListener("click", () => {
-      currentRealm = currentRealm === 'a' ? 'e' : 'a';
-      document.getElementById("searchInput").value = ""; 
-      updateRealmUI();
-      listenToCloud(); 
-    });
-
-    document.addEventListener("paste", e => {
-      if (!document.body.classList.contains('is-admin')) return; 
-      if (e.target.tagName.toLowerCase() === 'textarea' && !editProjectModal.classList.contains("is-open")) return; 
-      if (e.target.tagName.toLowerCase() === 'input' && e.target.type === 'text') return; 
-
-      const items = (e.clipboardData || e.originalEvent.clipboardData).items;
-      for (const item of items) { 
-        if (item.type.indexOf("image") === 0) { 
-          const imageFile = item.getAsFile(); 
-          if (projectModal.classList.contains("is-open")) {
-            selectedMainImageFile = imageFile;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              imagePreview.style.backgroundImage = `url("${ev.target.result}")`;
-              imageField.classList.add("has-image");
-            };
-            reader.readAsDataURL(imageFile);
-            break; 
-          } 
-          else if (editProjectModal.classList.contains("is-open")) {
-            pendingSlideFiles.push(imageFile);
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              const img = document.createElement("img");
-              img.src = ev.target.result;
-              img.className = "mini-preview";
-              document.getElementById("queuedImagesContainer").appendChild(img);
-            };
-            reader.readAsDataURL(imageFile);
-          }
-        } 
-      }
-    });
-
+    function switchTo(code){
+      realm.value=code;currentRealm=realm.value||'a';history.replaceState(null,'',currentRealm==='a'?'/':'/?collection='+currentRealm);realm.value=currentRealm;
+      document.getElementById('mainBrandName').textContent='Oman Archive // '+currentRealm;
+      document.getElementById('mapBrandName').textContent='Oman Archive // '+currentRealm+' // GEOGRAPHY';
+      document.getElementById('searchInput').value='';
+      archProjects=[];exhiProjects=[];renderProjects();listenToCloud();
+    }
+    realm.onchange=()=>switchTo(realm.value);
+    document.getElementById('gatewaySwitch').onclick=()=>switchTo(currentRealm==='a'?'e':'a');
     document.getElementById("gatewayMap").addEventListener("click", () => {
       document.body.classList.add("map-mode");
       mapView.classList.add("is-open");
@@ -648,13 +405,10 @@
 
         const marker = L.marker([parts[0], parts[1]], { icon: customIcon }).addTo(map);
         
-        const popupContent = `
-          <div>
-            <img src="${p.photo}" alt="${p.field1}" />
-            <strong>${p.field1}</strong><br>
-            <span style="color:#999;">${p.field2 || ''}</span>
-          </div>
-        `;
+
+        const popupContent=document.createElement('div'),title=document.createElement('strong');
+        title.textContent=p.field1||'';
+        popupContent.append(image(p.photo,p.field1),title,document.createElement('br'),String(p.field2||''));
         marker.bindPopup(popupContent, { closeButton: false, offset: [0, -6] });
 
         marker.on('mouseover', function(e) { this.openPopup(); });
@@ -710,12 +464,16 @@
 
       galleryImages.forEach((imgData, idx) => {
         const li = document.createElement("li");
-        li.innerHTML = `<img src="${imgData.src}" alt="project image" onload="updateSliderUI()">`;
+
+        const im=image(imgData.src,project.field1);if(idx===0)im.loading="eager";im.onload=window.updateSliderUI;li.append(im);
         list.appendChild(li);
       });
 
-      document.getElementById("galleryCaptionTitle").innerHTML = `${project.field1 || ''}`;
-      document.getElementById("galleryCaptionSub").innerHTML = `${project.field2 || ''} &nbsp;/&nbsp; ${project.field3 || ''}`;
+
+      document.getElementById('galleryCaptionTitle').textContent=project.field1||'';
+      document.getElementById('galleryCaptionSub').textContent=[project.field2,project.field3].filter(Boolean).join(' / ');
+      const source=document.querySelector('#source');
+      source.hidden=!/^https:\/\//i.test(project.source);if(!source.hidden)source.href=project.source;
       document.getElementById("galleryCaptionDesc").textContent = project.desc || "";
       
       currentSlideIndex = 0;
@@ -727,7 +485,7 @@
       const slides = document.querySelectorAll("#galleryList li");
       if(slides.length === 0) return;
       
-      const activeSlide = slides[currentSlideIndex];
+      const activeSlide = slides[currentSlideIndex];if(activeSlide) activeSlide.firstElementChild.loading="eager";
       if (activeSlide) {
         let offset = activeSlide.offsetLeft;
         list.style.transform = `translateX(-${offset}px)`;
@@ -737,106 +495,12 @@
         document.getElementById("btnNext").style.display = isAtEnd ? "none" : "flex";
       }
 
-      const delBtn = document.getElementById("deleteCurrentImage");
-      if(currentSlideIndex === 0) delBtn.style.display = "none";
-      else delBtn.style.display = "inline-block";
     }
 
     window.addEventListener('resize', () => { if(galleryView.classList.contains("is-open")) updateSliderUI(); });
 
     document.getElementById("btnPrev").addEventListener("click", () => { if(currentSlideIndex > 0) { currentSlideIndex--; updateSliderUI(); } });
     document.getElementById("btnNext").addEventListener("click", () => { if(currentSlideIndex < galleryImages.length - 1) { currentSlideIndex++; updateSliderUI(); } });
-
-    document.getElementById("deleteCurrentImage").addEventListener("click", async () => {
-      if(currentSlideIndex === 0 || !activeProject) return; 
-      if(confirm("현재 보고 있는 슬라이드 이미지를 삭제할까요?")) {
-        const data = galleryImages[currentSlideIndex];
-        if(!data.isCover && data.itemIndex !== undefined) {
-          activeProject.items.splice(data.itemIndex, 1);
-          
-          await setDoc(doc(db, `archive_${currentRealm}`, activeProject.id), activeProject);
-          
-          currentSlideIndex = Math.max(0, currentSlideIndex - 1);
-          renderGallery(activeProject);
-        }
-      }
-    });
-
-    function buttonClick(btn, fn) { btn.addEventListener("click", fn); }
-
-    buttonClick(document.getElementById("openEditModalBtn"), () => {
-      if(!activeProject) return;
-      pendingSlideFiles = [];
-      document.getElementById("queuedImagesContainer").innerHTML = "";
-      
-      document.getElementById("editInput1").value = activeProject.field1 || "";
-      document.getElementById("editInput2").value = activeProject.field2 || "";
-      document.getElementById("editInput3").value = activeProject.field3 || "";
-      document.getElementById("editInput4").value = activeProject.coords || "";
-      document.getElementById("editInput5").value = activeProject.desc || "";
-      
-      editProjectModal.classList.add("is-open");
-    });
-
-    document.getElementById("editProjectForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      if(!activeProject) return;
-
-      const submitBtn = e.target.querySelector(".submit-project");
-      const originText = submitBtn.textContent;
-      submitBtn.textContent = "Saving..."; 
-      submitBtn.disabled = true;
-
-      try {
-        activeProject.field1 = document.getElementById("editInput1").value.trim();
-        activeProject.field2 = document.getElementById("editInput2").value.trim();
-        activeProject.field3 = document.getElementById("editInput3").value.trim();
-        activeProject.coords = document.getElementById("editInput4").value.trim();
-        activeProject.desc = document.getElementById("editInput5").value.trim();
-
-        if(pendingSlideFiles.length > 0) {
-          if(!activeProject.items) activeProject.items = [];
-          for(let file of pendingSlideFiles) {
-            const slideUrl = await uploadFileToStorage(file);
-            activeProject.items.push({ id: crypto.randomUUID(), type: "photo", src: slideUrl });
-          }
-          currentSlideIndex = activeProject.items.filter(i => i.type==="photo").length;
-        }
-
-        await setDoc(doc(db, `archive_${currentRealm}`, activeProject.id), activeProject);
-        
-        renderGallery(activeProject);
-        editProjectModal.classList.remove("is-open");
-      } catch (err) {
-        alert("저장 중 오류가 발생했습니다: " + err.message);
-      } finally {
-        submitBtn.textContent = originText;
-        submitBtn.disabled = false;
-      }
-    });
-
-    const editSlideImgInput = document.getElementById("editSlideImageInput");
-    editSlideImgInput.addEventListener("change", e => { 
-      const files = e.target.files;
-      if (!files || files.length === 0) return; 
-      
-      for(let i=0; i < files.length; i++){
-        const f = files[i];
-        pendingSlideFiles.push(f);
-        const r = new FileReader(); 
-        r.onload = (ev) => { 
-          const img = document.createElement("img");
-          img.src = ev.target.result;
-          img.className = "mini-preview";
-          document.getElementById("queuedImagesContainer").appendChild(img);
-        }; 
-        r.readAsDataURL(f); 
-      }
-    });
-
-    buttonClick(document.getElementById("closeEditModalBtn"), () => editProjectModal.classList.remove("is-open"));
-    buttonClick(document.getElementById("cancelEditProject"), () => editProjectModal.classList.remove("is-open"));
-
     function renderProjects() { 
       const kw = document.getElementById("searchInput").value.trim().toLowerCase();
       const curData = getCurrentData();
@@ -847,98 +511,23 @@
         }
       });
       
+      document.getElementById("empty").hidden=curData.length>0;
       curData.filter(p => `${p.field1 || ''} ${p.field2 || ''}`.toLowerCase().includes(kw))
              .forEach((p, i) => { 
                 const li = document.createElement("li");
-                li.innerHTML = `
-                  <a class="picture" href="javascript:void(0);">
-                    <img src="${p.photo || 'https://via.placeholder.com/300?text=No+Image'}" alt="${p.field1 || ''}" />
-                  </a>
-                  <a class="caption" href="javascript:void(0);">
-                    <p>${p.field1 || ''}</p>
-                    <p>${p.field2 || ''}</p>
-                  </a>
-                  <span class="delete-project-btn">✕</span>
-                `;
-                
-                li.querySelector(".delete-project-btn").addEventListener("click", async e => {
-                  e.stopPropagation(); 
-                  if(confirm(`삭제할까요?`)) { 
-                    await deleteDoc(doc(db, `archive_${currentRealm}`, p.id));
-                  }
-                });
-                
+
+                li.innerHTML='<a class="picture" href="#"></a><a class="caption" href="#"><p></p><p></p></a>';
+                li.querySelector('.picture').append(image(p.photo,p.field1));
+                li.querySelector('.caption p').textContent=p.field1||'';
+                li.querySelector('.caption p+p').textContent=p.field2||'';
+                li.onclick=e=>e.preventDefault();
                 li.querySelector(".picture").addEventListener("click", () => { openedFromMap = false; openGallery(p); });
                 li.querySelector(".caption").addEventListener("click", () => { openedFromMap = false; openGallery(p); });
                 
                 projectGrid.appendChild(li); 
               }); 
     }
-    
-    document.getElementById("projectForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const submitBtn = e.target.querySelector(".submit-project");
-      const originText = submitBtn.textContent;
-      submitBtn.textContent = "Creating...";
-      submitBtn.disabled = true;
-
-      try {
-        let photoUrl = 'https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=700&q=80';
-        if (selectedMainImageFile) {
-          photoUrl = await uploadFileToStorage(selectedMainImageFile);
-        }
-
-        const newId = crypto.randomUUID();
-        const newDoc = { 
-          id: newId, 
-          field1: document.getElementById("addInput1").value.trim(), 
-          field2: document.getElementById("addInput2").value.trim(), 
-          field3: document.getElementById("addInput3").value.trim(),
-          coords: document.getElementById("addInput4").value.trim(),
-          desc: document.getElementById("addInput5").value.trim(),
-          photo: photoUrl, 
-          items: [],
-          createdAt: Date.now() 
-        };
-        
-        await setDoc(doc(db, `archive_${currentRealm}`, newId), newDoc);
-        
-        projectModal.classList.remove("is-open");
-      } catch (err) {
-        alert("업로드 중 오류가 발생했습니다: " + err.message);
-      } finally {
-        submitBtn.textContent = originText;
-        submitBtn.disabled = false;
-      }
-    });
-
-    buttonClick(document.getElementById("addProject"), () => { 
-      selectedMainImageFile = null; 
-      imageField.classList.remove("has-image"); 
-      imagePreview.style.backgroundImage = ""; 
-      document.getElementById("projectForm").reset(); 
-      projectModal.classList.add("is-open"); 
-    });
-    
-    buttonClick(document.getElementById("closeProjectModal"), () => projectModal.classList.remove("is-open"));
-    buttonClick(document.getElementById("cancelProject"), () => projectModal.classList.remove("is-open"));
-    
     document.getElementById("searchInput").addEventListener("input", renderProjects);
-    
-    const mainImgInput = document.getElementById("mainImageInput");
-    mainImgInput.addEventListener("change", e => { 
-      const f = e.target.files?.[0]; if (!f) return; 
-      selectedMainImageFile = f;
-      const r = new FileReader(); 
-      r.onload = (ev) => { 
-        imagePreview.style.backgroundImage = `url("${ev.target.result}")`; 
-        imageField.classList.add("has-image"); 
-      }; 
-      r.readAsDataURL(f); 
-    });
 
-    updateRealmUI();
-    listenToCloud(); 
-  </script>
-</body>
-</html>
+    switchTo(new URLSearchParams(location.search).get('collection')||'a');
+  </script></body></html>

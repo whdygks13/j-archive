@@ -60,7 +60,7 @@ function lock(state){
 function message(s){$('feedback').textContent=s}
 function friendly(e){return e.code==='permission-denied'?'편집 권한을 확인할 수 없어.':e.code==='resource-exhausted'?'사용 한도에 도달했어. 저장을 멈췄어.':e.code||e.message}
 function fill(id){
- current=id;record.value=id;
+ current=id;record.value=id;$('save').dataset.ready='';
  const row=data.get(id)||{};
  for(const key of keys){const input=form.elements.namedItem(key);input.value=row[key]||'';input.readOnly=key==='photo'&&!!row.photo&&!/^https:\/\//i.test(row.photo)}
  $('save').textContent=id?'Save changes':'Publish';dirty=false;message('');
@@ -81,7 +81,7 @@ async function load(code){
  finally{lock(false)}
 }
 const leave=()=>!dirty||confirm('저장하지 않은 내용을 닫을까?');
-form.oninput=()=>{dirty=true;message('')};
+form.oninput=()=>{dirty=true;$('save').dataset.ready='';$('save').textContent=current?'Save changes':'Publish';message('')};
 window.onbeforeunload=e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}};
 category.onchange=()=>{if(leave())load(category.value);else category.value=realm};
 record.onchange=()=>{if(leave())fill(record.value);else record.value=current};
@@ -116,7 +116,10 @@ form.onsubmit=async e=>{
  e.preventDefault();if(busy||!auth.currentUser)return;
  try{
   const values=payload(),before=data.get(current);
-  if(!confirm('“'+values.field1+'” 기록을 공개 저장할까?'))return;
+  if($('save').dataset.ready!=='yes'){
+   $('save').dataset.ready='yes';$('save').textContent='Confirm & publish';message('“'+values.field1+'”을 공개하려면 한 번 더 눌러줘.');return;
+  }
+  $('save').dataset.ready='';
   const ref=doc(db,'archive_'+realm,current||crypto.randomUUID());
   lock(true);message('저장 중…');
   const row=await runTransaction(db,tx=>publish(tx,ref,before,values));
@@ -124,7 +127,12 @@ form.onsubmit=async e=>{
  }catch(e){message(friendly(e))}finally{lock(false)}
 };
 $('export').onclick=async()=>{
- if(!confirm('공개 기록과 이전 컬렉션의 문서 및 사진 링크를 JSON으로 내려받을까? 사진 원본은 제외돼. Firebase 읽기 사용량에 포함돼.'))return;
+ if($('export').textContent!=='Download JSON ↓'){
+   $('export').textContent='Download JSON ↓';
+   $('note').textContent='기록과 사진 링크를 내려받으려면 Download JSON을 눌러. 원본 사진은 제외되고 Firebase 읽기 사용량에 포함돼.';
+   return;
+ }
+ $('export').textContent='Export records ↓';
  lock(true);
  try{
   const backup={};

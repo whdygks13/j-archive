@@ -318,7 +318,9 @@
       
       const collectionName = `archive_${currentRealm}`;
       
-      unsub = onSnapshot(collection(db, collectionName), (snapshot) => {
+      unsub = onSnapshot(collection(db, collectionName), {includeMetadataChanges:true}, (snapshot) => {
+        if(snapshot.empty && snapshot.metadata.fromCache)return;
+        document.getElementById('empty').textContent='No entries yet.';
         const projects = [];
         snapshot.forEach(docSnap => {
           projects.push({...docSnap.data(),id:docSnap.id});
@@ -340,7 +342,7 @@
           }
         }
 
-      },()=>{document.getElementById('searchInput').placeholder='Loading error';});
+      },()=>{document.getElementById('empty').textContent='잠시 후 새로고침해 주세요.';});
     }
     const galleryView = document.getElementById("galleryView");
     const mapView = document.getElementById("mapView");
@@ -358,7 +360,7 @@
       document.getElementById('mainBrandName').textContent='Oman Archive // '+currentRealm;
       document.getElementById('mapBrandName').textContent='Oman Archive // '+currentRealm+' // GEOGRAPHY';
       document.getElementById('searchInput').value='';
-      archProjects=[];exhiProjects=[];renderProjects();listenToCloud();
+      archProjects=[];exhiProjects=[];renderProjects();document.getElementById('empty').textContent='Loading…';listenToCloud();
     }
     realm.onchange=()=>switchTo(realm.value);
     document.getElementById('gatewaySwitch').onclick=()=>switchTo(currentRealm==='a'?'e':'a');

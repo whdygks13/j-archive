@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import {getFirestore,collection,getDocsFromServer} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-lite.js";
 const firebaseConfig = {
       apiKey: "AIzaSyDiUd6pIvY5SWZ2mF-Fm9kOKZK23HYuMN0",
       authDomain: "j-archive-450f8.firebaseapp.com",
@@ -12,6 +12,6 @@ const firebaseConfig = {
 const db=getFirestore(initializeApp(firebaseConfig));
 export async function readCollection(code){
  if(!['a','e','b','f','o'].includes(code))throw Error('Unknown category');
- const snapshot=await getDocsFromServer(collection(db,'archive_'+code));
+ const snapshot=await getDocs(collection(db,'archive_'+code));
  return snapshot.docs.map(doc=>[doc.id,doc.data()]);
 }

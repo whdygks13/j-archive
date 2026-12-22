@@ -1,535 +1,188 @@
-<!doctype html>
-<html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oman Archive</title>
-
-
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <style>
-    @import url(https://fonts.googleapis.com/earlyaccess/nanummyeongjo.css);
-    @import url(https://fonts.googleapis.com/css?family=Droid+Serif);
-
-    /* =========================================================
-       1. Global & Common
-       ========================================================= */
-    * { margin:0; padding:0; line-height:140%; color:#555553; box-sizing: border-box; cursor: none !important; }
-    ul { list-style:none; }
-    body { font-size: 9pt; color: #999; font-family: '나눔명조', 'Nanum Myeongjo', serif; background: #ffffff; min-height: 100vh; overflow-x: hidden; }
-    
-    body.project, body.map-mode { overflow: hidden; } 
-    
-    a:link, a:visited, a:hover, a:active { text-decoration:none; color:#555553; }
-    button, input, textarea, select { font: inherit; border: 0; background: transparent; }
-    
-    .hidden { display:none; }
-    .eng { font-family:'Droid Serif', serif; letter-spacing:0; }
-    .float_clear { clear:both; visibility:hidden; height:1px; }
-
-    /* Custom Cursor */
-    .cursor-dot {
-      position: fixed; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%;
-      background: #555553; pointer-events: none;
-      transform: translate(-50%, -50%); z-index: 9999; mix-blend-mode: difference;
-      transition: width 0.15s ease, height 0.15s ease;
-    }
-    .cursor-dot.is-pressed { width: 20px; height: 20px; background: rgba(0,0,0,0.2); mix-blend-mode: normal; border: 1px solid rgba(0,0,0,0.5); }
-
-    /* =========================================================
-       2. Topbar & Main Layout
-       ========================================================= */
-    .topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 60px; 
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 40px; background: rgba(255,255,255,0.95);
-      border-bottom: 1px solid #f0f0f0;
-    }
-    .brand-name { font-size: 11pt; font-weight: normal; color: #555553; letter-spacing: 0.1em; transition: color 0.3s; }
-    
-    .search-row { display: flex; align-items: center; gap: 20px; }
-    .search input { width: 150px; border-bottom: 1px solid #ccc; padding: 4px 0; color: #555553; font-size: 9pt; }
-    
-    .add-project { font-size: 9pt; color: #555553; border: 1px solid #ddd; padding: 4px 10px; border-radius: 2px; transition: background 0.2s; cursor: pointer; }
-    .add-project:hover { background: #f9f9f9; }
-    
-    #forceRecoverBtn { font-size: 9pt; color: #555553; border: 1px solid #ddd; padding: 4px 10px; border-radius: 2px; transition: background 0.2s; background: transparent; cursor: pointer; }
-    #forceRecoverBtn:hover { background: #f9f9f9; }
-
-    .sync-status { font-size: 8pt; color: #999; display: flex; align-items: center; gap: 6px; }
-    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #ccc; }
-    .sync-dot.is-online { background: #4CAF50; box-shadow: 0 0 6px rgba(76, 175, 80, 0.4); }
-
-    #wrapper { max-width:1200px; margin:100px auto; padding-bottom:50px; position:relative; min-width:610px; }
-    #main_image_list { position:relative; top:-50px; margin:0 auto; overflow: hidden; }
-    
-    #main_image_list li { width:200px; height:200px; float:left; position:relative; transition: background 0.3s, box-shadow 0.3s; }
-    #main_image_list li:hover { background: #fcfcfc; box-shadow: 0 4px 12px rgba(0,0,0,0.03); z-index: 10; }
-
-    /* 게이트웨이 디자인 */
-    #main_image_list li.gateway { background: none; box-shadow: none; z-index: 1; }
-    #main_image_list li.gateway a { display:block; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 16pt; color: #bbb; transition: color 0.2s; }
-    #main_image_list li.gateway a:hover { color: #555553; }
-
-    #main_image_list li .picture { position:absolute; top:50px; left:50px; width: 100px; height: 100px; display: flex; justify-content: center; align-items: center; }
-    #main_image_list li .picture img { max-width: 100%; max-height: 100%; object-fit: contain; border: 0px; transition: opacity 0.2s ease; }
-    #main_image_list li:hover .picture img { opacity: 0.85; }
-
-    #main_image_list li .caption { position:absolute; top:160px; left:0; display:block; width:100%; text-align:center; }
-    #main_image_list li .caption p { margin: 0; font-size: 8pt; color: #999; }
-    #main_image_list li .caption p:first-child { color: #555553; font-weight: bold; }
-    
-    .delete-project-btn { position: absolute; top: 15px; right: 15px; width: 16px; height: 16px; font-size: 10px; color: #999; border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s, background 0.2s, color 0.2s; z-index: 10; }
-    #main_image_list li:hover .delete-project-btn { opacity: 1; }
-    .delete-project-btn:hover { background: #d71920; color: #fff; }
-
-    #copyright { font-size:0.8em; margin-top:60px; margin-right:52px; clear:both; text-align:right; color: #ccc; }
-
-    /* =========================================================
-       3. World Map View
-       ========================================================= */
-    .map-view {
-      position: fixed; inset: 0; z-index: 250; background: #ffffff;
-      transform: translateY(100%); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      display: flex; flex-direction: column;
-    }
-    .map-view.is-open { transform: translateY(0); }
-    
-    .map-header { height: 60px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f0f0; background: rgba(255,255,255,0.95); z-index: 10; }
-    #mapContainer { flex: 1; width: 100%; background: #fbfbfb; }
-
-    /* 오픈스트리트맵(OpenStreetMap) 무채색 필터 */
-    .leaflet-tile { filter: grayscale(100%) opacity(0.6); }
-
-    .custom-crosshair-marker { background: transparent; border: none; font-size: 18px; font-weight: normal; color: #111; display: flex; align-items: center; justify-content: center; user-select: none; text-shadow: 0 0 2px #fff; }
-
-    .leaflet-popup-content-wrapper { background: #fff; border-radius: 0px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #eee; padding: 4px; pointer-events: none; }
-    .leaflet-popup-content { margin: 10px; font-family: '나눔명조', serif; font-size: 9pt; color: #555553; text-align: center; }
-    .leaflet-popup-content img { width: 140px; height: 100px; object-fit: contain; margin-bottom: 6px; display: block; background: #fafafa; }
-
-    /* =========================================================
-       4. Internal Project Gallery
-       ========================================================= */
-    .project-view { 
-      position: fixed; inset: 0; z-index: 200; background: #ffffff; 
-      transform: translateY(100%); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); 
-      display: flex; justify-content: center; overflow-y: auto; overflow-x: hidden;
-    }
-    .project-view.is-open { transform: translateY(0); }
-    
-    .project-view .inner_wrapper { 
-      width: 100%; max-width: 1200px; margin: 0 auto; position: relative; 
-      padding: 60px 40px 100px; 
-      display: flex; flex-direction: column; align-items: flex-start;
-    }
-
-    .btn_go_main_wrapper { margin-bottom: 40px; display: flex; gap: 20px; }
-    .btn_go_main { font-size: 9pt; color: #999; cursor: pointer; display: inline-block; }
-    .btn_go_main:hover { color: #555553; text-decoration: underline; }
-
-    #project_wrapper { width: 100%; max-width: 850px; position: relative; display: flex; flex-direction: column; align-items: flex-start; }
-    #project { width: 100%; position: relative; overflow: visible; background: transparent; }
-    
-    #galleryList { display: flex; gap: 2px; transition: transform 0.6s cubic-bezier(0.25, 1, 0.3, 1); margin: 0; padding: 0; width: max-content; }
-    #galleryList li { flex-shrink: 0; display: block; }
-    #galleryList li img { height: 460px; max-height: 55vh; width: auto; display: block; object-fit: contain; }
-
-    .nav-arrow { position: absolute; top: 230px; transform: translateY(-50%); width: 50px; height: 100px; background: transparent; display: flex; justify-content: center; align-items: center; cursor: pointer; border: none; z-index: 50; }
-    .prev-arrow { left: -60px; } 
-    .next-arrow { right: -60px; } 
-    .nav-arrow svg { width: 20px; height: 40px; stroke: #888; stroke-width: 2px; fill: none; transition: stroke 0.2s, stroke-width 0.2s; }
-    .nav-arrow:hover svg { stroke: #111; stroke-width: 2.5px; }
-
-    .project_caption { margin-top: 30px; text-align: left; width: 100%; max-width: 850px; }
-    .project_caption .meta-line { font-size: 9pt; color: #555553; margin-bottom: 3px; }
-    .project_caption .sub-line { font-size: 9pt; color: #999; margin-bottom: 20px; }
-    .project_caption .desc { font-size: 9pt; color: #777; line-height: 1.8; white-space: pre-wrap; text-align: left; border-top: 1px solid #f0f0f0; padding-top: 20px; }
-
-    .gallery-tools { margin-top: 60px; display: flex; justify-content: flex-start; gap: 30px; border-top: 1px solid #f0f0f0; padding-top: 30px; width: 100%; max-width: 850px; }
-    .gallery-tools button { font-size: 9pt; color: #aaa; cursor: pointer; transition: color 0.2s; }
-    .gallery-tools button:hover { color: #555553; text-decoration: underline; }
-    .delete-slide-btn { color: #d71920 !important; }
-
-    /* =========================================================
-       5. Modals (Add / Edit)
-       ========================================================= */
-    .modal-layer { position: fixed; inset: 0; z-index: 1000; background: rgba(255,255,255,0.9); display: none; place-items: center; }
-    .modal-layer.is-open { display: grid; }
-    .project-modal { width: 440px; background: #fff; padding: 40px; border: 1px solid #ddd; box-shadow: 0 10px 30px rgba(0,0,0,0.05); display: grid; gap: 16px; max-height: 90vh; overflow-y: auto; }
-    .modal-head { display: flex; justify-content: space-between; align-items: start; }
-    .modal-head h2 { font-size: 11pt; font-weight: normal; color: #555553; margin: 0; }
-    .modal-close { font-size: 14pt; color: #999; transition: color 0.2s; }
-    .modal-close:hover { color: #555553; }
-    
-    .project-form { display: grid; gap: 12px; }
-    .image-field { height: 140px; border: 1px dashed #ccc; display: grid; place-items: center; position: relative; background: #fafafa; color: #999; font-size: 9pt; transition: background 0.2s;}
-    .image-field:hover { background: #f0f0f0; }
-    .image-field input { position: absolute; inset: 0; opacity: 0; }
-    .image-preview { position: absolute; inset: 0; background-size: contain; background-repeat: no-repeat; background-position: center; display: none; }
-    .image-field.has-image .image-preview { display: block; }
-    
-    .mini-preview { width: 48px; height: 48px; border-radius: 2px; object-fit: contain; border: 1px solid #ddd; background: #fff; flex-shrink: 0; }
-    #queuedImagesContainer { display: flex; gap: 8px; margin-top: 4px; overflow-x: auto; min-height: 10px; padding-bottom: 4px; }
-
-    .field { display: flex; flex-direction: column; gap: 4px; font-size: 9pt; }
-    .field input, .field textarea { padding: 6px 0; border: 0; border-bottom: 1px solid #eee; font-size: 9pt; color: #555553; background: transparent; font-family: inherit; }
-    .field textarea { resize: none; border: 1px solid #eee; padding: 8px; margin-top: 4px; border-radius: 2px;}
-    .field input:focus, .field textarea:focus { outline: none; border-color: #555553; }
-    
-    .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px; }
-    .modal-actions button { font-size: 9pt; padding: 8px 16px; border: 1px solid #ccc; transition: background 0.2s, color 0.2s; }
-    .submit-project { background: #555553; color: #fff; border-color: #555553 !important; }
-    .submit-project:hover { background: #333; }
-    .submit-project:disabled { background: #999; border-color: #999 !important; cursor: not-allowed !important; }
-
-    /* =========================================================
-       🔥 관리자(Admin) 전용 숨김 로직 🔥
-       URL에 ?key=112233 이 없으면 편집 관련 기능이 아예 숨겨집니다.
-       (단, Recover Data 버튼은 일반 페이지에서도 보이도록 숨김 대상에서 제외했습니다!)
-       ========================================================= */
-    body:not(.is-admin) #addProject,
-    body:not(.is-admin) #syncStatus,
-    body:not(.is-admin) .delete-project-btn,
-    body:not(.is-admin) .gallery-tools {
-      display: none !important;
-    }
-  </style>
-</head>
-<body class="main">
-  <main class="app">
-    <!-- Topbar -->
-    <header class="topbar eng">
-      <div class="brand">
-        <div class="brand-name" id="mainBrandName">Oman Archive // a</div>
-      </div>
-      <div class="search-row">
-        <label class="search"><input id="searchInput" type="search" placeholder="Search..."></label>
-        
-<select aria-label="Collection" id="realm"><option value="a">Architecture</option><option value="e">Exhibitions</option><option value="f">Furniture</option><option value="b">Books</option><option value="o">Objects</option></select>
-<a class="add-project" href="/editor.html">Editor</a>
-<style>
-#realm{background:white;color:#444;font:12px Arial;border:0;padding:4px}
-@media(max-width:680px){.topbar{padding:10px 16px;flex-wrap:wrap;height:auto;gap:6px}.search-row{gap:8px}.search input{width:88px}#wrapper{min-width:0;padding-top:45px}#main_image_list li{width:50%}#main_image_list li.gateway{height:40px}#main_image_list li .picture{left:calc(50% - 50px)}#galleryList li img{max-width:86vw;height:42vh}.project-view .inner_wrapper{width:90%;padding:0;margin:10vh auto}#main_image_list li .caption{padding:0 4px}#main_image_list li .caption p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-</style>      </div>
-    </header>
-
-    <!-- Main Image List -->
-    <div id="wrapper"><p id="empty" hidden style="text-align:center;padding:36px 0;color:#888">No entries yet.</p>
-      <ul id="main_image_list" class="eng">
-        <li class="gateway" id="gatewayMap"><a href="javascript:void(0);" title="Open Map">·</a></li>
-        <li class="gateway" id="gatewaySwitch"><a href="javascript:void(0);" title="Switch Realm">...</a></li>
-      </ul>
-      <p class="float_clear"></p>
-      <div id="copyright" class="eng">
-        <p>all images and content</p><p>© Oman Archive</p>
-      </div>
-    </div>
-
-    <!-- World Map View -->
-    <section class="map-view" id="mapView" aria-label="world map">
-      <header class="map-header eng">
-        <div class="brand-name" id="mapBrandName">Oman Archive // a // GEOGRAPHY</div>
-        <p class="btn_go_main eng" id="closeMapBtn" title="Back">메인페이지로 이동</p>
-      </header>
-      <div id="mapContainer"></div>
-    </section>
-
-    <!-- Internal Project Gallery -->
-    <section class="project-view" id="galleryView" aria-label="project gallery">
-      <div class="inner_wrapper">
-        <div class="btn_go_main_wrapper">
-          <p class="btn_go_main eng" id="backHome" title="main">메인페이지로 이동</p>
-          <p class="btn_go_main eng" id="backToMap" title="map" style="display:none; color:#111;">세계지도로 이동</p>
-        </div>
-        
-        <div id="project_wrapper">
-          <div id="project">
-            <ul id="galleryList"></ul>
-          </div>
-          
-          <button class="nav-arrow prev-arrow" id="btnPrev" type="button" aria-label="Previous">
-            <svg viewBox="0 0 24 48"><polyline points="23,1 1,24 23,47"/></svg>
-          </button>
-          <button class="nav-arrow next-arrow" id="btnNext" type="button" aria-label="Next">
-            <svg viewBox="0 0 24 48"><polyline points="1,1 23,24 1,47"/></svg>
-          </button>
-        </div>
-
-        <div class="project_caption eng">
-          <p class="meta-line" id="galleryCaptionTitle"></p>
-          <p class="sub-line" id="galleryCaptionSub"></p>
-          <div class="desc" id="galleryCaptionDesc"></div>
-<a id="source" hidden target="_blank" rel="noopener noreferrer">Reference ↗</a></div>
-
-      </div>
-    </section>
-  </main>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDiUd6pIvY5SWZ2mF-Fm9kOKZK23HYuMN0",
-      authDomain: "j-archive-450f8.firebaseapp.com",
-      projectId: "j-archive-450f8",
-      storageBucket: "j-archive-450f8.firebasestorage.app",
-      messagingSenderId: "1046153076684",
-      appId: "1:1046153076684:web:d5a27541d4b4e75febc769",
-      measurementId: "G-81LYQ062E1"
-    };
-
-    let app, db;
-    let isCloudConnected = false;
-
-    try {
-      app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      isCloudConnected = true;
-    } catch (e) {
-      console.error("Firebase Error:", e);
-    }
-
-    const cursorDot = document.createElement("div"); cursorDot.className = "cursor-dot"; document.body.appendChild(cursorDot);
-    document.addEventListener("mousemove", e => { cursorDot.style.left = `${e.clientX}px`; cursorDot.style.top = `${e.clientY}px`; });
-    document.addEventListener("mousedown", () => cursorDot.classList.add("is-pressed"));
-    document.addEventListener("mouseup", () => cursorDot.classList.remove("is-pressed"));
-
-    let currentRealm = 'a'; 
-    let activeProject = null;
-    let openedFromMap = false; 
-
-    let archProjects = [];
-    let exhiProjects = [];
-
-    let currentSlideIndex = 0;
-    let galleryImages = [];
-
-    let map = null;
-    let mapMarkers = [];
-
-    function getCurrentData() { return currentRealm === 'a' ? archProjects : exhiProjects; }
-    let unsub = null;
-    function listenToCloud() {
-      if (!isCloudConnected) return;
-      if (unsub) unsub();
-      
-      const collectionName = `archive_${currentRealm}`;
-      
-      unsub = onSnapshot(collection(db, collectionName), {includeMetadataChanges:true}, (snapshot) => {
-        if(snapshot.empty && snapshot.metadata.fromCache)return;
-        document.getElementById('empty').textContent='No entries yet.';
-        const projects = [];
-        snapshot.forEach(docSnap => {
-          projects.push({...docSnap.data(),id:docSnap.id});
-        });
-
-        projects.sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
-
-        if (currentRealm === 'a') archProjects = projects;
-        else exhiProjects = projects;
-
-        renderProjects();if(mapView.classList.contains("is-open")&&map)renderMapMarkers();
-        
-        if (activeProject) {
-          const curData = getCurrentData();
-          const updatedActive = curData.find(p => p.id === activeProject.id);
-          if (updatedActive) { 
-            activeProject = updatedActive; 
-            renderGallery(activeProject); 
-          }
-        }
-
-      },()=>{document.getElementById('empty').textContent='잠시 후 새로고침해 주세요.';});
-    }
-    const galleryView = document.getElementById("galleryView");
-    const mapView = document.getElementById("mapView");
-    const projectGrid = document.getElementById("main_image_list");
-
-    const realm=document.querySelector('#realm');
-    function image(src,alt){
-      const el=new Image();el.alt=alt||'';el.loading='lazy';el.referrerPolicy='no-referrer';
-      if(/^https:\/\//i.test(src)||/^data:image\/(jpeg|png|webp|gif);base64,/i.test(src))el.src=src;
-      else el.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240"><rect width="100%" height="100%" fill="#f6f5f1"/><text x="50%" y="52%" text-anchor="middle" fill="#aaa" font-family="Georgia" font-size="19">Oman Archive</text></svg>');
-      return el;
-    }
-    function switchTo(code){
-      realm.value=code;currentRealm=realm.value||'a';history.replaceState(null,'',currentRealm==='a'?'/':'/?collection='+currentRealm);realm.value=currentRealm;
-      document.getElementById('mainBrandName').textContent='Oman Archive // '+currentRealm;
-      document.getElementById('mapBrandName').textContent='Oman Archive // '+currentRealm+' // GEOGRAPHY';
-      document.getElementById('searchInput').value='';
-      archProjects=[];exhiProjects=[];renderProjects();document.getElementById('empty').textContent='Loading…';listenToCloud();
-    }
-    realm.onchange=()=>switchTo(realm.value);
-    document.getElementById('gatewaySwitch').onclick=()=>switchTo(currentRealm==='a'?'e':'a');
-    document.getElementById("gatewayMap").addEventListener("click", () => {
-      document.body.classList.add("map-mode");
-      mapView.classList.add("is-open");
-      
-      setTimeout(() => {
-        if (!map) {
-          map = L.map('mapContainer', { zoomControl: false }).setView([35.845, 128.625], 6);
-          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19
-          }).addTo(map);
-        } else {
-          map.invalidateSize();
-        }
-        renderMapMarkers();
-      }, 300);
-    });
-
-    document.getElementById("closeMapBtn").addEventListener("click", () => {
-      mapView.classList.remove("is-open");
-      document.body.classList.remove("map-mode");
-    });
-
-    function renderMapMarkers() {
-      mapMarkers.forEach(m => m.remove());
-      mapMarkers = [];
-      const curData = getCurrentData();
-
-      curData.forEach(p => {
-        if (!p.coords) return;
-        const parts = p.coords.split(',').map(s => parseFloat(s.trim()));
-        if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) return;
-
-        const markerSymbol = currentRealm === 'a' ? '+' : '×';
-
-        const customIcon = L.divIcon({
-          className: 'custom-crosshair-marker',
-          html: markerSymbol,
-          iconSize: [24, 24],
-          iconAnchor: [12, 12]
-        });
-
-        const marker = L.marker([parts[0], parts[1]], { icon: customIcon }).addTo(map);
-        
-
-        const popupContent=document.createElement('div'),title=document.createElement('strong');
-        title.textContent=p.field1||'';
-        popupContent.append(image(p.photo,p.field1),title,document.createElement('br'),String(p.field2||''));
-        marker.bindPopup(popupContent, { closeButton: false, offset: [0, -6] });
-
-        marker.on('mouseover', function(e) { this.openPopup(); });
-        marker.on('mouseout', function(e) { this.closePopup(); });
-
-        marker.on('click', () => {
-          openedFromMap = true;
-          mapView.classList.remove("is-open");
-          document.body.classList.remove("map-mode");
-          openGallery(p);
-        });
-
-        mapMarkers.push(marker);
-      });
-    }
-
-    function openGallery(project) {
-      activeProject = project;
-      document.body.classList.replace('main', 'project');
-      
-      if (openedFromMap) document.getElementById("backToMap").style.display = "inline-block";
-      else document.getElementById("backToMap").style.display = "none";
-
-      renderGallery(project);
-      galleryView.classList.add("is-open");
-    }
-
-    document.getElementById("backHome").addEventListener("click", () => {
-      galleryView.classList.remove("is-open");
-      activeProject = null;
-      document.body.classList.replace('project', 'main');
-      openedFromMap = false;
-      renderProjects();
-    });
-
-    document.getElementById("backToMap").addEventListener("click", () => {
-      galleryView.classList.remove("is-open");
-      activeProject = null;
-      document.body.classList.replace('project', 'main');
-      document.getElementById("gatewayMap").click(); 
-    });
-
-    function renderGallery(project) {
-      const list = document.getElementById("galleryList");
-      list.innerHTML = "";
-      
-      galleryImages = [{ isCover: true, src: project.photo }];
-      if(project.items) {
-        project.items.forEach((item, index) => {
-          if(item.type === "photo") galleryImages.push({ isCover: false, src: item.src, itemIndex: index });
-        });
-      }
-
-      galleryImages.forEach((imgData, idx) => {
-        const li = document.createElement("li");
-
-        const im=image(imgData.src,project.field1);if(idx===0)im.loading="eager";im.onload=window.updateSliderUI;li.append(im);
-        list.appendChild(li);
-      });
-
-
-      document.getElementById('galleryCaptionTitle').textContent=project.field1||'';
-      document.getElementById('galleryCaptionSub').textContent=[project.field2,project.field3].filter(Boolean).join(' / ');
-      const source=document.querySelector('#source');
-      source.hidden=!/^https:\/\//i.test(project.source);if(!source.hidden)source.href=project.source;
-      document.getElementById("galleryCaptionDesc").textContent = project.desc || "";
-      
-      currentSlideIndex = 0;
-      updateSliderUI();
-    }
-
-    window.updateSliderUI = function() {
-      const list = document.getElementById("galleryList");
-      const slides = document.querySelectorAll("#galleryList li");
-      if(slides.length === 0) return;
-      
-      const activeSlide = slides[currentSlideIndex];if(activeSlide) activeSlide.firstElementChild.loading="eager";
-      if (activeSlide) {
-        let offset = activeSlide.offsetLeft;
-        list.style.transform = `translateX(-${offset}px)`;
-
-        const isAtEnd = currentSlideIndex >= slides.length - 1;
-        document.getElementById("btnPrev").style.display = currentSlideIndex === 0 ? "none" : "flex";
-        document.getElementById("btnNext").style.display = isAtEnd ? "none" : "flex";
-      }
-
-    }
-
-    window.addEventListener('resize', () => { if(galleryView.classList.contains("is-open")) updateSliderUI(); });
-
-    document.getElementById("btnPrev").addEventListener("click", () => { if(currentSlideIndex > 0) { currentSlideIndex--; updateSliderUI(); } });
-    document.getElementById("btnNext").addEventListener("click", () => { if(currentSlideIndex < galleryImages.length - 1) { currentSlideIndex++; updateSliderUI(); } });
-    function renderProjects() { 
-      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
-      const curData = getCurrentData();
-
-      Array.from(projectGrid.children).forEach(child => {
-        if (!child.classList.contains('gateway')) {
-          child.remove();
-        }
-      });
-      
-      document.getElementById("empty").hidden=curData.length>0;
-      curData.filter(p => `${p.field1 || ''} ${p.field2 || ''}`.toLowerCase().includes(kw))
-             .forEach((p, i) => { 
-                const li = document.createElement("li");
-
-                li.innerHTML='<a class="picture" href="#"></a><a class="caption" href="#"><p></p><p></p></a>';
-                li.querySelector('.picture').append(image(p.photo,p.field1));
-                li.querySelector('.caption p').textContent=p.field1||'';
-                li.querySelector('.caption p+p').textContent=p.field2||'';
-                li.onclick=e=>e.preventDefault();
-                li.querySelector(".picture").addEventListener("click", () => { openedFromMap = false; openGallery(p); });
-                li.querySelector(".caption").addEventListener("click", () => { openedFromMap = false; openGallery(p); });
-                
-                projectGrid.appendChild(li); 
-              }); 
-    }
-    document.getElementById("searchInput").addEventListener("input", renderProjects);
-
-    switchTo(new URLSearchParams(location.search).get('collection')||'a');
-  </script></body></html>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oman Archive — John Jo</title>
+<link rel="preload" href="PretendardVariable.woff2" as="font" type="font/woff2" crossorigin><style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#1c1c19;font:16px Arial,"Apple SD Gothic Neo",sans-serif;--pad:4vw;--line:1px solid #d4d4cf;--red:#bf351c}a,button{font:inherit;color:inherit;background:none;border:none;padding:0;text-decoration:none;cursor:pointer}button:hover,a:hover,.active{color:var(--red)}header,footer,#search,.bar,.row,.top{display:flex;align-items:center;justify-content:space-between}header,footer,main,#search{margin:0 var(--pad)}header{height:90px;border-bottom:1px solid #242421;display:grid;grid-template-columns:1fr auto 1fr}.logo{font:38px 'Times New Roman',serif;letter-spacing:-2px;justify-self:start}nav,.filters{display:flex;gap:2.1vw;font-size:14px}nav .active{text-decoration:underline;text-underline-offset:6px}#find{justify-self:end;padding:9px 0 9px 9px}#search{border-bottom:var(--line);padding:20px 0}#search[hidden]{display:none}input{border:none;background:none;font:18px Arial;width:85%;outline:0}main{min-height:70vh}.bar{align-items:baseline;padding:48px 0 35px;gap:20px}h1,h2,h3,p{margin:0;font-weight:400}h1{font:clamp(48px,5.4vw,102px)/1 Georgia,serif;letter-spacing:-.055em}sup{font:14px Arial;letter-spacing:0;margin-left:10px;vertical-align:top;position:relative;top:.6em}.filters{flex-wrap:wrap;gap:12px 22px}.filters .active:before{content:'• ';font-weight:bold}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:55px 2.7vw;padding:16px 0 50px}.entry{min-width:0;display:block;text-align:center}.pic{display:flex;align-items:center;justify-content:center;height:clamp(180px,18vw,365px);margin-bottom:20px}.pic img{width:100%;height:100%;object-fit:contain;transition:transform .28s}.entry:hover img{transform:scale(1.035)}h3{font:21px/1.16 Georgia,serif;letter-spacing:-.03em}small{display:block;margin-top:6px;font:13px/1.45 Arial;color:#646460}.index .grid{grid-template-columns:repeat(6,1fr);gap:38px 2vw}.index .pic{height:8vw;margin-bottom:13px}.index h3{font-size:16px}.id{font:12px monospace;color:#777;display:block;margin-bottom:5px}.editorial .grid{grid-template-columns:repeat(2,1fr);gap:70px 7vw}.editorial .entry{text-align:left}.editorial .entry:nth-child(even){padding:8vw 4vw 0}.editorial .pic{height:auto;justify-content:start}.editorial img{max-height:56vh;width:auto;max-width:100%}.editorial h3{font-size:34px}.editorial .entry p,.desc{font-size:16px;line-height:1.8;word-break:keep-all;margin-top:14px;max-width:40em}.editorial h1{font-style:italic}footer{padding:20px 0 115px;border-top:var(--line);font-size:13px;color:#656561}aside{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;background:#22221f;padding:5px;border-radius:40px;color:white;white-space:nowrap;box-shadow:0 4px 20px #0002;z-index:5}aside button{border-radius:24px;padding:11px 17px;font-size:14px}aside b{font:italic 16px Georgia;margin-right:7px}aside button:hover{color:#fac6ac}aside button[aria-pressed=true]{background:#fff;color:#151512}dialog{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;margin:0;padding:0 var(--pad) 115px;background:#fff;color:inherit}body:has(dialog[open]){overflow:hidden}.top{height:72px;border-bottom:var(--line);font-size:14px}.top button{padding:10px}.detail{display:grid;grid-template-columns:57% 1fr;align-items:center;gap:5vw;margin-top:4vh}.detail img{width:100%;height:65vh;object-fit:contain}.detail h2,.row h2,.about h2{font:clamp(32px,3.8vw,78px)/1.05 Georgia;letter-spacing:-.045em}.detail h2{margin:22px 0 10px}.detail p{margin:28px 0}.source{font-size:13px;text-decoration:underline;text-underline-offset:4px}.row{width:100%;padding:32px 0;border-top:var(--line);text-align:left;gap:3vw}.row img{width:13vw;height:11vw;object-fit:contain}.row span:last-child{display:flex;gap:1.5vw}.about{max-width:720px;padding:15px 0 65px}.about p{margin-bottom:24px}.about a,.desc a{text-decoration:underline}.related{margin-top:30px;padding-top:15px;border-top:var(--line);font:18px Georgia}.related button{display:block;text-align:left;margin-top:12px;text-decoration:underline}.empty{padding:40px 0}
+@media(max-width:850px){.bar{display:block;padding:28px 0 15px}.filters{margin-top:24px;gap:13px}.grid{grid-template-columns:repeat(3,1fr)}.index .grid{grid-template-columns:repeat(4,1fr)}.index .pic{height:15vw}.detail{display:block}.detail img{height:38vh;margin-bottom:24px}.row img{width:16vw;height:18vw}}
+@media(max-width:620px){body{--pad:5vw}header{height:102px;grid-template-columns:1fr auto;grid-template-rows:59px 38px}.logo{font-size:31px}nav{grid-area:2/1/3/3;justify-content:space-between}.filters,nav{font-size:14px}.grid,.index .grid{grid-template-columns:repeat(2,1fr);gap:34px 5vw}.pic{height:41vw;margin-bottom:12px}.index .pic{height:24vw}.editorial .grid{display:block}.editorial .entry,.editorial .entry:nth-child(even){padding:0 0 45px;width:100%}.editorial .entry:nth-child(even){padding-left:11vw}.editorial h3{font-size:29px}h3{font-size:18px}.row{display:block}.row span:last-child{gap:4vw;margin-top:15px}.row img{height:29vw;width:27vw}aside{bottom:14px}aside button{padding:9px 10px;font-size:13px}aside b{margin-right:4px}footer{font-size:12px}.detail{margin-top:20px}.top button{padding:6px}.detail img{height:34vh}}
+
+/* Handheld navigation */
+html{scroll-padding-top:1rem}
+dialog{overscroll-behavior:contain;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;background:#fff;z-index:1}
+.top button,.related button,.filters button{min-height:42px}
+.detail img{touch-action:pan-y pinch-zoom}
+.detail h2,h1,h3{overflow-wrap:anywhere}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.filters{row-gap:0}
+@media(max-width:620px){
+ header{height:auto;grid-template-rows:62px 46px}
+ nav a{padding:13px 0}
+ nav{gap:5px}
+ .filters{overflow-x:auto;flex-wrap:nowrap;gap:16px;padding:0 var(--pad);margin:15px calc(-1 * var(--pad)) 0;scrollbar-width:none}
+ .filters button{flex:none}
+ .filters .active:before{content:none}
+ .filters .active{border-bottom:1px solid}
+ .bar{padding-bottom:10px}
+ .top{height:58px;font-size:13px;gap:4px}
+ .top button{padding:5px}
+ .top span:first-child{max-width:36%}
+ .detail img{height:38svh}
+ .detail p{margin:19px 0}
+ .detail .related{margin-top:24px}
+ .related button{margin-top:0}
+ .source{display:inline-block;padding:9px 0}
+ .entry{overflow-wrap:anywhere}
+ footer{gap:15px;line-height:1.6}
+ aside{bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){nav,.filters,.top{font-size:12px}.top button{padding:3px}aside button{padding:9px 7px}}
+aside[hidden]{display:none}
+.intro{font-size:16px;line-height:1.6;word-break:keep-all;margin:-12px 0 34px;color:#4c4c49}
+.makers{display:flex;gap:8px 20px;flex-wrap:wrap;padding:12px 0;margin:0 0 20px;border-block:var(--line);font-size:14px}
+.makers button{min-height:36px;text-align:left}
+.entry p small,.detail p small{margin-bottom:8px;letter-spacing:.05em;color:var(--red)}
+@media(max-width:850px){.intro{margin:8px 0 20px}.makers{gap:0 16px}.intro{font-size:15px}}
+.scale{max-width:760px;margin:0 auto 40px;padding:18px 0}
+.tools,.pair{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.tools button{padding:12px 8px;font-size:14px}.tools [aria-pressed=true]{color:var(--red);text-decoration:underline;text-underline-offset:6px}
+.pair section{width:calc(50% - 8px);text-align:center}
+.pair select{width:100%;font:16px Georgia;appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10'%3E%3Cpath d='M1 1l6 6 6-6' stroke='black' fill='none'/%3E%3C/svg%3E") right 5px center no-repeat;border:none;border-bottom:var(--line);border-radius:0;color:#222;padding:12px 24px 12px 2px;text-overflow:ellipsis}
+.pair svg{width:100%;max-width:260px;display:block;margin:12px auto 0}.pair a{display:block;padding:10px 0;font-size:13px;text-decoration:underline}
+.scale p{margin:15px 0 8px;font-size:14px;line-height:1.6;word-break:keep-all}.scale small{word-break:keep-all}
+#cover{display:none}body.cover>*:not(#cover){display:none!important}
+.cover #cover{display:grid;height:100vh;height:100svh;align-items:center;justify-items:center;grid-template-rows:auto minmax(0,1fr) auto auto;padding:5svh 4vw 4svh;gap:2svh;overflow:hidden;color:#1d201e}
+.mast{font:clamp(42px,7vw,105px)/1 'Times New Roman',serif;letter-spacing:-.065em}
+#art{width:100%;height:100%;min-height:0;max-width:1550px;display:block}
+.enter{font:italic 23px Georgia,serif;border-bottom:1px solid;padding-bottom:4px}
+#cover:hover .enter{color:var(--red)}
+.author{font:13px Arial;letter-spacing:.08em}
+@media(orientation:landscape) and (max-height:550px){.mast{font-size:34px}.enter{font-size:17px}.author{display:none}}
+.studio{display:block;position:relative;height:100%;aspect-ratio:1;overflow:hidden}
+.index .pic .studio img{position:absolute;width:auto;max-width:none;transform:none}
+.index .entry:hover .pic img{transform:none}
+.index .entry:hover .pic{opacity:.86}
+.index .pic{height:min(10vw,178px)}
+.index.furniture .grid{grid-template-columns:repeat(4,1fr);gap:54px 2vw;padding-top:12px}
+.index.furniture .pic{height:clamp(148px,15vw,270px);margin-bottom:14px}
+.index.furniture h3{font-size:19px}
+.spec{padding:18px 0;border-block:var(--line);margin-top:22px;line-height:1.6}
+.spec a{font-size:14px;text-decoration:underline}
+.spec p{margin:8px 0;font-variant-numeric:tabular-nums}
+footer{padding-bottom:32px}
+@media(max-width:850px){.index .pic{height:16vw}.index.furniture .grid{grid-template-columns:repeat(3,1fr)}.index.furniture .pic{height:23vw}}
+@media(max-width:620px){.index .pic{height:28vw}.index.furniture .grid{grid-template-columns:repeat(2,1fr);gap:32px 4vw}.index.furniture .pic{height:36vw}.index.furniture h3{font-size:17px}.index.furniture .entry{align-self:start}}
+#offline~*{display:none!important}.layout{display:flex;gap:20px;justify-content:flex-end;font:14px Arial;margin-bottom:10px}
+.layout button,.sections button{min-height:38px}
+button[aria-pressed=true]{color:var(--red);text-decoration:underline;text-underline-offset:5px}
+.index .grid.boxes{grid-template-columns:repeat(3,1fr);gap:1.5vw;padding-top:0}
+.boxes .entry{border:1px solid #d7d7d3;padding:16px 18px 20px;display:flex;flex-direction:column;text-align:left;justify-content:flex-end;align-items:start}
+.boxes .id{order:-1}
+.index .boxes .pic{height:14vw;width:100%;margin:1.3vw 0 2vw}
+.index .boxes h3{font-size:21px}
+.boxes .entry:hover{border-color:#777}
+.index .boxes.Varied .entry:nth-child(4n+1){grid-column:span 2}
+.index .boxes.Varied .entry:nth-child(4n+1) .pic{height:20vw}
+.boxes.Varied .entry{justify-content:space-between}
+.boxes.Varied h3{margin-top:auto}
+.architecture{grid-template-columns:minmax(0,7fr) minmax(265px,3fr);align-items:start;margin-top:6vh;gap:4vw}
+.sheet{overflow:hidden;display:flex;align-items:center;justify-content:center}
+.sheet img{height:63vh;margin:0}
+.sheet.zoom img{transform:scale(2)}
+.strip{display:flex;justify-content:space-between;align-items:center;font-size:13px;border-top:var(--line);margin-top:18px;min-height:48px}
+.strip button{padding:10px;font-size:19px}
+.sections{display:flex;flex-wrap:wrap;column-gap:16px;margin-top:32px;padding:8px 0;border-block:var(--line);font-size:14px}
+.architecture h2{font-size:clamp(34px,3.3vw,68px)}
+@media(max-width:850px){.index .grid.boxes{grid-template-columns:repeat(2,1fr);gap:12px}.index .boxes .pic{height:25vw;margin:16px 0 24px}.index .boxes.Varied .entry:nth-child(4n+1) .pic{height:42vw}.boxes .entry{padding:12px}.index .boxes h3{font-size:17px}.architecture{margin-top:18px}.sheet img{height:36svh}.architecture section{margin-top:16px}.sections{margin-top:18px}.strip button{padding:8px}.strip{font-size:12px}.strip div{white-space:nowrap}}
+@media(min-width:851px){.index .boxes.Varied .entry:nth-child(4){grid-column:span 2}.index .boxes.Varied .entry:nth-child(4) .pic{height:20vw}}
+@media(max-width:850px){.index .boxes.Varied .entry:nth-child(5){grid-column:auto}.index .boxes.Varied .entry:nth-child(5) .pic{height:25vw}.index .boxes.Varied .entry:nth-child(4){grid-column:span 2}.index .boxes.Varied .entry:nth-child(4) .pic{height:42vw}}
+dialog.reader{--top:72px;--gap:clamp(22px,3vw,54px);padding-bottom:0;overflow-y:auto}
+.reader .top{z-index:4;height:var(--top)}
+.detail.story{display:grid;grid-template-columns:minmax(0,7fr) minmax(255px,3fr);gap:4vw;align-items:start;margin-top:var(--gap)}
+.story .info{grid-column:2;grid-row:1;position:sticky;top:calc(var(--top) + var(--gap));max-height:calc(100dvh - var(--top) - var(--gap) - 14px);overflow:auto}
+.story .info>small:first-child{margin:0;font:12px monospace}
+.story h2{font-size:clamp(34px,3.5vw,72px);margin:18px 0 12px}
+.story .sections{display:grid;margin:28px 0 0;text-align:left;padding:12px 0;font:15px Arial}
+.story .sections button{display:flex;justify-content:space-between;align-items:center;min-height:38px}
+.story .sections button[aria-current]{color:var(--red)}
+.story .sections button[aria-current]::after{content:'↘'}
+.story .stream{grid-column:1;grid-row:1;min-width:0}
+.story figure{margin:0 0 clamp(44px,5vw,90px)}
+.story .print,.story img{display:block;width:100%;height:auto;margin:0}
+.story .print{cursor:zoom-in}
+.story .portrait{max-width:78%;width:auto;margin:auto;max-height:83svh}
+.story figcaption{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font:13px/1.45 Arial;color:#686863}
+.story .desc{font-size:15px;line-height:1.85;margin:16px 0 26px}
+.story .desc small{font-size:11px;margin:0 0 5px}
+.story h3{border-top:var(--line);padding:14px 0 24px;font:26px Georgia}
+.story .chapter{margin-bottom:5vw}
+.story .crop{overflow:hidden;aspect-ratio:1.76}
+.story .crop img{height:100%;object-fit:cover;transform:scale(1.8)}
+.story .ref{display:flex;justify-content:space-between;gap:10px;border-bottom:var(--line);padding:16px 0;font-size:14px}
+.story .ref span{color:#666;font-size:12px}
+.story .end{display:flex;justify-content:space-between;margin:42px 0 60px;font:18px Georgia}
+.story .end button{padding:12px 0}
+.story .chapter:last-of-type{min-height:calc(100svh - var(--top) - var(--gap) - 10px)}
+.reader:has(.viewer[open]){overflow:hidden}
+.viewer{padding:0;background:#fff}
+.viewer button{width:100%;height:100%;cursor:zoom-out}
+.viewer img{width:100%;height:100%;object-fit:contain}
+.viewer span{position:absolute;top:16px;right:18px;background:white;padding:12px}
+@media(max-width:850px){
+dialog.reader{--top:58px;--gap:20px}
+.detail.story{display:block}
+.story .info{position:static;max-height:none;overflow:visible;display:contents}
+.story h2{margin:10px 0;font-size:34px}
+.story .sections{position:sticky;top:var(--top);z-index:2;background:#fff;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:16px;margin:18px 0;padding:0;font-size:13px;scrollbar-width:none}
+.story .sections button{min-height:44px}
+.story .sections button[aria-current]::after{content:none}
+.story .info .related{display:none}
+.story .portrait{max-width:100%;max-height:75svh}
+.story .chapter{margin-bottom:46px}
+.story .chapter:last-of-type{min-height:calc(100svh - 128px)}
+.story .ref{flex-direction:column}
+}
+.story .mobileClose{display:none}
+.story .viewer img{height:100%;width:100%;object-fit:contain}
+.story .viewer.enlarge button{overflow:auto;display:block}
+.story .viewer.enlarge img{height:180%;width:180%;max-width:none;object-fit:cover;touch-action:pan-x pan-y pinch-zoom}
+@media(max-width:850px){
+.reader .top{position:static}
+.story .sections{top:0;gap:clamp(8px,3.3vw,16px);font-size:clamp(11px,3.28vw,14px)}
+.story .mobileClose{display:block;margin-left:auto;font:22px Arial;padding:0 5px;background:#fff;position:sticky;right:0}
+.story .chapter:last-of-type{min-height:calc(100svh - 62px)}
+}
+.detail .desc,.story .desc{font-size:12.5px;line-height:1.8;color:#898989;font-weight:400;margin:12px 0 24px;word-break:keep-all}
+.detail .desc small,.story .desc small{color:#999;font-size:10.5px;margin:0 0 4px;letter-spacing:.02em}
+.story figure{width:80%;margin:0 auto clamp(60px,7vw,132px)}
+.story figure:has(.portrait){width:min(69%,44svh)}
+.story .print .portrait{width:100%;max-width:none;max-height:none}
+.story figcaption{font-size:12px;color:#777;padding-top:14px}
+.detail:not(.story) .single{display:block;width:82%;margin:auto;cursor:zoom-in}
+.detail:not(.story) .single img{height:52vh;margin:0}
+#light{background:#fff;padding:0;overflow:hidden}
+#light[open]{display:grid;grid-template-rows:56px minmax(0,1fr) 56px;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center}
+#light button{height:100%;width:100%;font-size:14px}
+#light .exit{grid-column:3;grid-row:1;font-size:26px}
+#light .screen{grid-area:2/2;overflow:hidden;cursor:zoom-out;touch-action:pan-y pinch-zoom}
+#light img{display:block;object-fit:contain;width:100%;height:100%;pointer-events:none}
+#light img.magnify{object-fit:cover;transform:scale(1.8)}
+#light [data-slide]{grid-row:2;font-size:26px}
+#light .before{grid-column:1}
+#light .after{grid-column:3}
+#light output{grid-area:3/2;text-align:center;font:13px Georgia;color:#666}
+@media(max-width:850px){
+.story figure{width:91%;margin-bottom:54px}
+.story figure:has(.portrait){width:min(78%,43svh)}
+.detail:not(.story) .single img{height:31svh}
+.detail:not(.story) .single{margin-bottom:22px}
+#light[open]{grid-template-columns:52px minmax(0,1fr) 52px;grid-template-rows:54px minmax(0,1fr) calc(64px + env(safe-area-inset-bottom))}
+#light .screen{grid-column:1/-1}
+#light [data-slide]{grid-row:3}
+#light output{font-size:12px}
+}
+</style>
+<link rel="stylesheet" href="cover.css"><body class="cover"><section id="cover"><canvas id="art" tabindex="0" role="button" aria-label="센다이 미디어테크 기호 아트웍 · 클릭하면 아카이브로 이동"></canvas>
+<div class="mast">Oman Archive</div><span class="person">John Jo</span><div class="plate"><i>Plate 01</i><br>Sendai Mediatheque</div>
+<button class="enter">Enter Archive</button><div class="zoom"><button id="out" aria-label="축소">−</button><button id="resetZoom" aria-label="원래 크기">100%</button><button id="in" aria-label="확대">+</button></div></section><header><a class="logo" href="#Cover"><i>Oman Archive</i></a><nav id="nav"></nav><button id="find" aria-label="검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg></button></header>
+<div id="search" hidden><input id="q" placeholder="작품명, 작가, 도시 또는 키워드 검색" type="search" aria-label="전체 기록 검색"><button id="cancel">닫기</button></div>
+<main></main><footer>Oman Archive &nbsp; / &nbsp; John Jo <a href="#About">소개 · 이미지 출처</a></footer>
+<dialog aria-label="기록 보기"></dialog>
+<dialog id="light" aria-label="이미지 확대"><button class="exit" aria-label="Close" autofocus>×</button><button class="before" data-slide="-1" aria-label="Previous image">←</button><button class="screen" aria-label="축소"><img referrerpolicy="no-referrer" alt=""></button><button class="after" data-slide="1" aria-label="Next image">→</button><output aria-live="polite"></output></dialog><script src="objects.js"></script><script src="construction.js"></script><script src="exhibitions.js"></script><script src="books.js"></script><script src="collections.js"></script><script src="selected.js"></script><script src="about.js"></script><script src="records.js"></script><script src="app.js"></script></body></html>

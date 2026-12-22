@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oman Archive</title>
+
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    @import url(https://fonts.googleapis.com/earlyaccess/nanummyeongjo.css);
+    @import url(https://fonts.googleapis.com/css?family=Droid+Serif);
+
+    /* =========================================================
+       1. Global & Common
+       ========================================================= */
+    * { margin:0; padding:0; line-height:140%; color:#555553; box-sizing: border-box; cursor: none !important; }
+    ul { list-style:none; }
+    body { font-size: 9pt; color: #999; font-family: '나눔명조', 'Nanum Myeongjo', serif; background: #ffffff; min-height: 100vh; overflow-x: hidden; }
+    
+    body.project, body.map-mode { overflow: hidden; } 
+    
+    a:link, a:visited, a:hover, a:active { text-decoration:none; color:#555553; }
+    button, input, textarea, select { font: inherit; border: 0; background: transparent; }
+    
+    .hidden { display:none; }
+    .eng { font-family:'Droid Serif', serif; letter-spacing:0; }
+    .float_clear { clear:both; visibility:hidden; height:1px; }
+
+    /* Custom Cursor */
+    .cursor-dot {
+      position: fixed; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%;
+      background: #555553; pointer-events: none;
+      transform: translate(-50%, -50%); z-index: 9999; mix-blend-mode: difference;
+      transition: width 0.15s ease, height 0.15s ease;
+    }
+    .cursor-dot.is-pressed { width: 20px; height: 20px; background: rgba(0,0,0,0.2); mix-blend-mode: normal; border: 1px solid rgba(0,0,0,0.5); }
+
+    /* =========================================================
+       2. Topbar & Main Layout
+       ========================================================= */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 60px; 
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; background: rgba(255,255,255,0.95);
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .brand-name { font-size: 11pt; font-weight: normal; color: #555553; letter-spacing: 0.1em; transition: color 0.3s; }
+    
+    .search-row { display: flex; align-items: center; gap: 20px; }
+    .search input { width: 150px; border-bottom: 1px solid #ccc; padding: 4px 0; color: #555553; font-size: 9pt; }
+    
+    .add-project { font-size: 9pt; color: #555553; border: 1px solid #ddd; padding: 4px 10px; border-radius: 2px; transition: background 0.2s; cursor: pointer; }
+    .add-project:hover { background: #f9f9f9; }
+    
+    #forceRecoverBtn { font-size: 9pt; color: #555553; border: 1px solid #ddd; padding: 4px 10px; border-radius: 2px; transition: background 0.2s; background: transparent; cursor: pointer; }
+    #forceRecoverBtn:hover { background: #f9f9f9; }
+
+    .sync-status { font-size: 8pt; color: #999; display: flex; align-items: center; gap: 6px; }
+    .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #ccc; }
+    .sync-dot.is-online { background: #4CAF50; box-shadow: 0 0 6px rgba(76, 175, 80, 0.4); }
+
+    #wrapper { max-width:1200px; margin:100px auto; padding-bottom:50px; position:relative; min-width:610px; }
+    #main_image_list { position:relative; top:-50px; margin:0 auto; overflow: hidden; }
+    
+    #main_image_list li { width:200px; height:200px; float:left; position:relative; transition: background 0.3s, box-shadow 0.3s; }
+    #main_image_list li:hover { background: #fcfcfc; box-shadow: 0 4px 12px rgba(0,0,0,0.03); z-index: 10; }
+
+    /* 게이트웨이 디자인 */
+    #main_image_list li.gateway { background: none; box-shadow: none; z-index: 1; }
+    #main_image_list li.gateway a { display:block; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 16pt; color: #bbb; transition: color 0.2s; }
+    #main_image_list li.gateway a:hover { color: #555553; }
+
+    #main_image_list li .picture { position:absolute; top:50px; left:50px; width: 100px; height: 100px; display: flex; justify-content: center; align-items: center; }
+    #main_image_list li .picture img { max-width: 100%; max-height: 100%; object-fit: contain; border: 0px; transition: opacity 0.2s ease; }
+    #main_image_list li:hover .picture img { opacity: 0.85; }
+
+    #main_image_list li .caption { position:absolute; top:160px; left:0; display:block; width:100%; text-align:center; }
+    #main_image_list li .caption p { margin: 0; font-size: 8pt; color: #999; }
+    #main_image_list li .caption p:first-child { color: #555553; font-weight: bold; }
+    
+    .delete-project-btn { position: absolute; top: 15px; right: 15px; width: 16px; height: 16px; font-size: 10px; color: #999; border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s, background 0.2s, color 0.2s; z-index: 10; }
+    #main_image_list li:hover .delete-project-btn { opacity: 1; }
+    .delete-project-btn:hover { background: #d71920; color: #fff; }
+
+    #copyright { font-size:0.8em; margin-top:60px; margin-right:52px; clear:both; text-align:right; color: #ccc; }
+
+    /* =========================================================
+       3. World Map View
+       ========================================================= */
+    .map-view {
+      position: fixed; inset: 0; z-index: 250; background: #ffffff;
+      transform: translateY(100%); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex; flex-direction: column;
+    }
+    .map-view.is-open { transform: translateY(0); }
+    
+    .map-header { height: 60px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f0f0; background: rgba(255,255,255,0.95); z-index: 10; }
+    #mapContainer { flex: 1; width: 100%; background: #fbfbfb; }
+
+    /* 오픈스트리트맵(OpenStreetMap) 무채색 필터 */
+    .leaflet-tile { filter: grayscale(100%) opacity(0.6); }
+
+    .custom-crosshair-marker { background: transparent; border: none; font-size: 18px; font-weight: normal; color: #111; display: flex; align-items: center; justify-content: center; user-select: none; text-shadow: 0 0 2px #fff; }
+
+    .leaflet-popup-content-wrapper { background: #fff; border-radius: 0px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #eee; padding: 4px; pointer-events: none; }
+    .leaflet-popup-content { margin: 10px; font-family: '나눔명조', serif; font-size: 9pt; color: #555553; text-align: center; }
+    .leaflet-popup-content img { width: 140px; height: 100px; object-fit: contain; margin-bottom: 6px; display: block; background: #fafafa; }
+
+    /* =========================================================
+       4. Internal Project Gallery
+       ========================================================= */
+    .project-view { 
+      position: fixed; inset: 0; z-index: 200; background: #ffffff; 
+      transform: translateY(100%); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); 
+      display: flex; justify-content: center; overflow-y: auto; overflow-x: hidden;
+    }
+    .project-view.is-open { transform: translateY(0); }
+    
+    .project-view .inner_wrapper { 
+      width: 100%; max-width: 1200px; margin: 0 auto; position: relative; 
+      padding: 60px 40px 100px; 
+      display: flex; flex-direction: column; align-items: flex-start;
+    }
+
+    .btn_go_main_wrapper { margin-bottom: 40px; display: flex; gap: 20px; }
+    .btn_go_main { font-size: 9pt; color: #999; cursor: pointer; display: inline-block; }
+    .btn_go_main:hover { color: #555553; text-decoration: underline; }
+
+    #project_wrapper { width: 100%; max-width: 850px; position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+    #project { width: 100%; position: relative; overflow: visible; background: transparent; }
+    
+    #galleryList { display: flex; gap: 2px; transition: transform 0.6s cubic-bezier(0.25, 1, 0.3, 1); margin: 0; padding: 0; width: max-content; }
+    #galleryList li { flex-shrink: 0; display: block; }
+    #galleryList li img { height: 460px; max-height: 55vh; width: auto; display: block; object-fit: contain; }
+
+    .nav-arrow { position: absolute; top: 230px; transform: translateY(-50%); width: 50px; height: 100px; background: transparent; display: flex; justify-content: center; align-items: center; cursor: pointer; border: none; z-index: 50; }
+    .prev-arrow { left: -60px; } 
+    .next-arrow { right: -60px; } 
+    .nav-arrow svg { width: 20px; height: 40px; stroke: #888; stroke-width: 2px; fill: none; transition: stroke 0.2s, stroke-width 0.2s; }
+    .nav-arrow:hover svg { stroke: #111; stroke-width: 2.5px; }
+
+    .project_caption { margin-top: 30px; text-align: left; width: 100%; max-width: 850px; }
+    .project_caption .meta-line { font-size: 9pt; color: #555553; margin-bottom: 3px; }
+    .project_caption .sub-line { font-size: 9pt; color: #999; margin-bottom: 20px; }
+    .project_caption .desc { font-size: 9pt; color: #777; line-height: 1.8; white-space: pre-wrap; text-align: left; border-top: 1px solid #f0f0f0; padding-top: 20px; }
+
+    .gallery-tools { margin-top: 60px; display: flex; justify-content: flex-start; gap: 30px; border-top: 1px solid #f0f0f0; padding-top: 30px; width: 100%; max-width: 850px; }
+    .gallery-tools button { font-size: 9pt; color: #aaa; cursor: pointer; transition: color 0.2s; }
+    .gallery-tools button:hover { color: #555553; text-decoration: underline; }
+    .delete-slide-btn { color: #d71920 !important; }
+
+    /* =========================================================
+       5. Modals (Add / Edit)
+       ========================================================= */
+    .modal-layer { position: fixed; inset: 0; z-index: 1000; background: rgba(255,255,255,0.9); display: none; place-items: center; }
+    .modal-layer.is-open { display: grid; }
+    .project-modal { width: 440px; background: #fff; padding: 40px; border: 1px solid #ddd; box-shadow: 0 10px 30px rgba(0,0,0,0.05); display: grid; gap: 16px; max-height: 90vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: start; }
+    .modal-head h2 { font-size: 11pt; font-weight: normal; color: #555553; margin: 0; }
+    .modal-close { font-size: 14pt; color: #999; transition: color 0.2s; }
+    .modal-close:hover { color: #555553; }
+    
+    .project-form { display: grid; gap: 12px; }
+    .image-field { height: 140px; border: 1px dashed #ccc; display: grid; place-items: center; position: relative; background: #fafafa; color: #999; font-size: 9pt; transition: background 0.2s;}
+    .image-field:hover { background: #f0f0f0; }
+    .image-field input { position: absolute; inset: 0; opacity: 0; }
+    .image-preview { position: absolute; inset: 0; background-size: contain; background-repeat: no-repeat; background-position: center; display: none; }
+    .image-field.has-image .image-preview { display: block; }
+    
+    .mini-preview { width: 48px; height: 48px; border-radius: 2px; object-fit: contain; border: 1px solid #ddd; background: #fff; flex-shrink: 0; }
+    #queuedImagesContainer { display: flex; gap: 8px; margin-top: 4px; overflow-x: auto; min-height: 10px; padding-bottom: 4px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 9pt; }
+    .field input, .field textarea { padding: 6px 0; border: 0; border-bottom: 1px solid #eee; font-size: 9pt; color: #555553; background: transparent; font-family: inherit; }
+    .field textarea { resize: none; border: 1px solid #eee; padding: 8px; margin-top: 4px; border-radius: 2px;}
+    .field input:focus, .field textarea:focus { outline: none; border-color: #555553; }
+    
+    .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px; }
+    .modal-actions button { font-size: 9pt; padding: 8px 16px; border: 1px solid #ccc; transition: background 0.2s, color 0.2s; }
+    .submit-project { background: #555553; color: #fff; border-color: #555553 !important; }
+    .submit-project:hover { background: #333; }
+    .submit-project:disabled { background: #999; border-color: #999 !important; cursor: not-allowed !important; }
+
+    /* =========================================================
+       🔥 관리자(Admin) 전용 숨김 로직 🔥
+       URL에 ?key=112233 이 없으면 편집 관련 기능이 아예 숨겨집니다.
+       (단, Recover Data 버튼은 일반 페이지에서도 보이도록 숨김 대상에서 제외했습니다!)
+       ========================================================= */
+    body:not(.is-admin) #addProject,
+    body:not(.is-admin) #syncStatus,
+    body:not(.is-admin) .delete-project-btn,
+    body:not(.is-admin) .gallery-tools {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="main">
+  <main class="app">
+    <!-- Topbar -->
+    <header class="topbar eng">
+      <div class="brand">
+        <div class="brand-name" id="mainBrandName">Oman Archive // a</div>
+      </div>
+      <div class="search-row">
+        <label class="search"><input id="searchInput" type="search" placeholder="Search..."></label>
+        
+<select aria-label="Collection" id="realm"><option value="a">Architecture</option><option value="e">Exhibitions</option><option value="f">Furniture</option><option value="b">Books</option><option value="o">Objects</option></select>
+<a class="add-project" href="/">Archive</a>　<a class="add-project" href="/editor.html">Editor</a>
+<style>
+#realm{background:white;color:#444;font:12px Arial;border:0;padding:4px}
+@media(max-width:680px){.topbar{padding:10px 16px;flex-wrap:wrap;height:auto;gap:6px}.search-row{gap:8px}.search input{width:88px}#wrapper{min-width:0;padding-top:45px}#main_image_list li{width:50%}#main_image_list li.gateway{height:40px}#main_image_list li .picture{left:calc(50% - 50px)}#galleryList li img{max-width:86vw;height:42vh}.project-view .inner_wrapper{width:90%;padding:0;margin:10vh auto}#main_image_list li .caption{padding:0 4px}#main_image_list li .caption p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style>      </div>
+    </header>
+
+    <!-- Main Image List -->
+    <div id="wrapper"><p id="empty" hidden style="text-align:center;padding:36px 0;color:#888">No entries yet.</p>
+      <ul id="main_image_list" class="eng">
+        <li class="gateway" id="gatewayMap"><a href="javascript:void(0);" title="Open Map">·</a></li>
+        <li class="gateway" id="gatewaySwitch"><a href="javascript:void(0);" title="Switch Realm">...</a></li>
+      </ul>
+      <p class="float_clear"></p>
+      <div id="copyright" class="eng">
+        <p>all images and content</p><p>© Oman Archive</p>
+      </div>
+    </div>
+
+    <!-- World Map View -->
+    <section class="map-view" id="mapView" aria-label="world map">
+      <header class="map-header eng">
+        <div class="brand-name" id="mapBrandName">Oman Archive // a // GEOGRAPHY</div>
+        <p class="btn_go_main eng" id="closeMapBtn" title="Back">메인페이지로 이동</p>
+      </header>
+      <div id="mapContainer"></div>
+    </section>
+
+    <!-- Internal Project Gallery -->
+    <section class="project-view" id="galleryView" aria-label="project gallery">
+      <div class="inner_wrapper">
+        <div class="btn_go_main_wrapper">
+          <p class="btn_go_main eng" id="backHome" title="main">메인페이지로 이동</p>
+          <p class="btn_go_main eng" id="backToMap" title="map" style="display:none; color:#111;">세계지도로 이동</p>
+        </div>
+        
+        <div id="project_wrapper">
+          <div id="project">
+            <ul id="galleryList"></ul>
+          </div>
+          
+          <button class="nav-arrow prev-arrow" id="btnPrev" type="button" aria-label="Previous">
+            <svg viewBox="0 0 24 48"><polyline points="23,1 1,24 23,47"/></svg>
+          </button>
+          <button class="nav-arrow next-arrow" id="btnNext" type="button" aria-label="Next">
+            <svg viewBox="0 0 24 48"><polyline points="1,1 23,24 1,47"/></svg>
+          </button>
+        </div>
+
+        <div class="project_caption eng">
+          <p class="meta-line" id="galleryCaptionTitle"></p>
+          <p class="sub-line" id="galleryCaptionSub"></p>
+          <div class="desc" id="galleryCaptionDesc"></div>
+<a id="source" hidden target="_blank" rel="noopener noreferrer">Reference ↗</a></div>
+
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDiUd6pIvY5SWZ2mF-Fm9kOKZK23HYuMN0",
+      authDomain: "j-archive-450f8.firebaseapp.com",
+      projectId: "j-archive-450f8",
+      storageBucket: "j-archive-450f8.firebasestorage.app",
+      messagingSenderId: "1046153076684",
+      appId: "1:1046153076684:web:d5a27541d4b4e75febc769",
+      measurementId: "G-81LYQ062E1"
+    };
+
+    let app, db;
+    let isCloudConnected = false;
+
+    try {
+      app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      isCloudConnected = true;
+    } catch (e) {
+      console.error("Firebase Error:", e);
+    }
+
+    const cursorDot = document.createElement("div"); cursorDot.className = "cursor-dot"; document.body.appendChild(cursorDot);
+    document.addEventListener("mousemove", e => { cursorDot.style.left = `${e.clientX}px`; cursorDot.style.top = `${e.clientY}px`; });
+    document.addEventListener("mousedown", () => cursorDot.classList.add("is-pressed"));
+    document.addEventListener("mouseup", () => cursorDot.classList.remove("is-pressed"));
+
+    let currentRealm = 'a'; 
+    let activeProject = null;
+    let openedFromMap = false; 
+
+    let archProjects = [];
+    let exhiProjects = [];
+
+    let currentSlideIndex = 0;
+    let galleryImages = [];
+
+    let map = null;
+    let mapMarkers = [];
+
+    function getCurrentData() { return currentRealm === 'a' ? archProjects : exhiProjects; }
+    let unsub = null;
+    function listenToCloud() {
+      if (!isCloudConnected) return;
+      if (unsub) unsub();
+      
+      const collectionName = `archive_${currentRealm}`;
+      
+      unsub = onSnapshot(collection(db, collectionName), {includeMetadataChanges:true}, (snapshot) => {
+        if(snapshot.empty && snapshot.metadata.fromCache)return;
+        document.getElementById('empty').textContent='No entries yet.';
+        const projects = [];
+        snapshot.forEach(docSnap => {
+          projects.push({...docSnap.data(),id:docSnap.id});
+        });
+
+        projects.sort((x, y) => (y.createdAt || 0) - (x.createdAt || 0));
+
+        if (currentRealm === 'a') archProjects = projects;
+        else exhiProjects = projects;
+
+        renderProjects();if(mapView.classList.contains("is-open")&&map)renderMapMarkers();
+        
+        if (activeProject) {
+          const curData = getCurrentData();
+          const updatedActive = curData.find(p => p.id === activeProject.id);
+          if (updatedActive) { 
+            activeProject = updatedActive; 
+            renderGallery(activeProject); 
+          }
+        }
+
+      },()=>{document.getElementById('empty').textContent='잠시 후 새로고침해 주세요.';});
+    }
+    const galleryView = document.getElementById("galleryView");
+    const mapView = document.getElementById("mapView");
+    const projectGrid = document.getElementById("main_image_list");
+
+    const realm=document.querySelector('#realm');
+    function image(src,alt){
+      const el=new Image();el.alt=alt||'';el.loading='lazy';el.referrerPolicy='no-referrer';
+      if(/^https:\/\//i.test(src)||/^data:image\/(jpeg|png|webp|gif);base64,/i.test(src))el.src=src;
+      else el.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240"><rect width="100%" height="100%" fill="#f6f5f1"/><text x="50%" y="52%" text-anchor="middle" fill="#aaa" font-family="Georgia" font-size="19">Oman Archive</text></svg>');
+      return el;
+    }
+    function switchTo(code){
+      realm.value=code;currentRealm=realm.value||'a';history.replaceState(null,'','/legacy.html?collection='+currentRealm);realm.value=currentRealm;
+      document.getElementById('mainBrandName').textContent='Oman Archive // '+currentRealm;
+      document.getElementById('mapBrandName').textContent='Oman Archive // '+currentRealm+' // GEOGRAPHY';
+      document.getElementById('searchInput').value='';
+      archProjects=[];exhiProjects=[];renderProjects();document.getElementById('empty').textContent='Loading…';listenToCloud();
+    }
+    realm.onchange=()=>switchTo(realm.value);
+    document.getElementById('gatewaySwitch').onclick=()=>switchTo(currentRealm==='a'?'e':'a');
+    document.getElementById("gatewayMap").addEventListener("click", () => {
+      document.body.classList.add("map-mode");
+      mapView.classList.add("is-open");
+      
+      setTimeout(() => {
+        if (!map) {
+          map = L.map('mapContainer', { zoomControl: false }).setView([35.845, 128.625], 6);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+          }).addTo(map);
+        } else {
+          map.invalidateSize();
+        }
+        renderMapMarkers();
+      }, 300);
+    });
+
+    document.getElementById("closeMapBtn").addEventListener("click", () => {
+      mapView.classList.remove("is-open");
+      document.body.classList.remove("map-mode");
+    });
+
+    function renderMapMarkers() {
+      mapMarkers.forEach(m => m.remove());
+      mapMarkers = [];
+      const curData = getCurrentData();
+
+      curData.forEach(p => {
+        if (!p.coords) return;
+        const parts = p.coords.split(',').map(s => parseFloat(s.trim()));
+        if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) return;
+
+        const markerSymbol = currentRealm === 'a' ? '+' : '×';
+
+        const customIcon = L.divIcon({
+          className: 'custom-crosshair-marker',
+          html: markerSymbol,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+
+        const marker = L.marker([parts[0], parts[1]], { icon: customIcon }).addTo(map);
+        
+
+        const popupContent=document.createElement('div'),title=document.createElement('strong');
+        title.textContent=p.field1||'';
+        popupContent.append(image(p.photo,p.field1),title,document.createElement('br'),String(p.field2||''));
+        marker.bindPopup(popupContent, { closeButton: false, offset: [0, -6] });
+
+        marker.on('mouseover', function(e) { this.openPopup(); });
+        marker.on('mouseout', function(e) { this.closePopup(); });
+
+        marker.on('click', () => {
+          openedFromMap = true;
+          mapView.classList.remove("is-open");
+          document.body.classList.remove("map-mode");
+          openGallery(p);
+        });
+
+        mapMarkers.push(marker);
+      });
+    }
+
+    function openGallery(project) {
+      activeProject = project;
+      document.body.classList.replace('main', 'project');
+      
+      if (openedFromMap) document.getElementById("backToMap").style.display = "inline-block";
+      else document.getElementById("backToMap").style.display = "none";
+
+      renderGallery(project);
+      galleryView.classList.add("is-open");
+    }
+
+    document.getElementById("backHome").addEventListener("click", () => {
+      galleryView.classList.remove("is-open");
+      activeProject = null;
+      document.body.classList.replace('project', 'main');
+      openedFromMap = false;
+      renderProjects();
+    });
+
+    document.getElementById("backToMap").addEventListener("click", () => {
+      galleryView.classList.remove("is-open");
+      activeProject = null;
+      document.body.classList.replace('project', 'main');
+      document.getElementById("gatewayMap").click(); 
+    });
+
+    function renderGallery(project) {
+      const list = document.getElementById("galleryList");
+      list.innerHTML = "";
+      
+      galleryImages = [{ isCover: true, src: project.photo }];
+      if(project.items) {
+        project.items.forEach((item, index) => {
+          if(item.type === "photo") galleryImages.push({ isCover: false, src: item.src, itemIndex: index });
+        });
+      }
+
+      galleryImages.forEach((imgData, idx) => {
+        const li = document.createElement("li");
+
+        const im=image(imgData.src,project.field1);if(idx===0)im.loading="eager";im.onload=window.updateSliderUI;li.append(im);
+        list.appendChild(li);
+      });
+
+
+      document.getElementById('galleryCaptionTitle').textContent=project.field1||'';
+      document.getElementById('galleryCaptionSub').textContent=[project.field2,project.field3].filter(Boolean).join(' / ');
+      const source=document.querySelector('#source');
+      source.hidden=!/^https:\/\//i.test(project.source);if(!source.hidden)source.href=project.source;
+      document.getElementById("galleryCaptionDesc").textContent = project.desc || "";
+      
+      currentSlideIndex = 0;
+      updateSliderUI();
+    }
+
+    window.updateSliderUI = function() {
+      const list = document.getElementById("galleryList");
+      const slides = document.querySelectorAll("#galleryList li");
+      if(slides.length === 0) return;
+      
+      const activeSlide = slides[currentSlideIndex];if(activeSlide) activeSlide.firstElementChild.loading="eager";
+      if (activeSlide) {
+        let offset = activeSlide.offsetLeft;
+        list.style.transform = `translateX(-${offset}px)`;
+
+        const isAtEnd = currentSlideIndex >= slides.length - 1;
+        document.getElementById("btnPrev").style.display = currentSlideIndex === 0 ? "none" : "flex";
+        document.getElementById("btnNext").style.display = isAtEnd ? "none" : "flex";
+      }
+
+    }
+
+    window.addEventListener('resize', () => { if(galleryView.classList.contains("is-open")) updateSliderUI(); });
+
+    document.getElementById("btnPrev").addEventListener("click", () => { if(currentSlideIndex > 0) { currentSlideIndex--; updateSliderUI(); } });
+    document.getElementById("btnNext").addEventListener("click", () => { if(currentSlideIndex < galleryImages.length - 1) { currentSlideIndex++; updateSliderUI(); } });
+    function renderProjects() { 
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+      const curData = getCurrentData();
+
+      Array.from(projectGrid.children).forEach(child => {
+        if (!child.classList.contains('gateway')) {
+          child.remove();
+        }
+      });
+      
+      document.getElementById("empty").hidden=curData.length>0;
+      curData.filter(p => `${p.field1 || ''} ${p.field2 || ''}`.toLowerCase().includes(kw))
+             .forEach((p, i) => { 
+                const li = document.createElement("li");
+
+                li.innerHTML='<a class="picture" href="#"></a><a class="caption" href="#"><p></p><p></p></a>';
+                li.querySelector('.picture').append(image(p.photo,p.field1));
+                li.querySelector('.caption p').textContent=p.field1||'';
+                li.querySelector('.caption p+p').textContent=p.field2||'';
+                li.onclick=e=>e.preventDefault();
+                li.querySelector(".picture").addEventListener("click", () => { openedFromMap = false; openGallery(p); });
+                li.querySelector(".caption").addEventListener("click", () => { openedFromMap = false; openGallery(p); });
+                
+                projectGrid.appendChild(li); 
+              }); 
+    }
+    document.getElementById("searchInput").addEventListener("input", renderProjects);
+
+    switchTo(new URLSearchParams(location.search).get('collection')||'a');
+  </script></body></html>
+

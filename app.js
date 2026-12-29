@@ -518,7 +518,8 @@ canvas.onpointermove=e=>{
 canvas.onpointercancel=e=>{hands.delete(e.pointerId);dragged=true};
 canvas.onpointerleave=()=>{pointer=null;update()};
 canvas.onpointerup=e=>{if(hands.delete(e.pointerId)&&!dragged&&!hands.size)enter()};
-function enter(){cover.classList.add('fade');setTimeout(()=>{location.hash='Archive';},reduced.matches?0:340)}
+window.addEventListener('pageshow',()=>cover.classList.remove('fade'));
+function enter(){cover.classList.add('fade');setTimeout(()=>{location.assign('./study.html#home');},reduced.matches?0:340)}
 $('.enter').onclick=enter;
 canvas.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}if(e.key==='+')zoomTo(z*1.65);if(e.key==='-')zoomTo(z/1.65);if(e.key==='Escape')zoomTo(1)};
 window.addEventListener('hashchange',()=>{cover.classList.remove('fade');z=1;x=y=0;pointer=null;resize()})

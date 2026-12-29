@@ -21,9 +21,13 @@ main:has(>a:hover)>a:not(:hover),.strip:has(.view:hover)>div:not(:has(.view:hove
 }
 main:has(>a:focus-visible)>a:not(:focus-visible){opacity:.55}
 @media(prefers-reduced-motion:reduce){.strip>div,main>a,.jump>*,.view.pair .under{transition:none}}
+.chairs>a{min-width:0}.chairs figure{aspect-ratio:1;position:relative;overflow:hidden;isolation:isolate}.chairs .scaled{display:block}.chairs .scaled img{position:absolute;width:auto;max-width:none;max-height:none}.scaled:after,.scaled:before{content:'';position:absolute;left:0;right:0;bottom:0;border-bottom:1px solid #eee;z-index:1}.scaled:after{bottom:var(--seat);border-bottom:1px dashed #999;opacity:.58}
+.chairs .dims{margin-top:9px;font-size:12px;color:#737373;line-height:1.6;font-variant-numeric:tabular-nums}.chairs .swap{opacity:0;background:white;transition:opacity .3s}#status{font-size:12px;margin:0 0 22px}
+@media(hover:hover) and (pointer:fine){.chairs a:hover .swap{opacity:1}}
+@media(prefers-reduced-motion:reduce){.chairs .swap{transition:none}}
 </style></head><body>
-<header><a href="./">Oman Archive<span>John Jo</span></a><a class="fLink" href="#barcelona">Furniture</a><a href="./#Archive/Architecture">All architecture ↗</a></header>
-<nav><div>Architecture　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
+<header><a href="./">Oman Archive<span>John Jo</span></a><a class="fLink" href="#furniture">Furniture</a><a href="./#Archive/Architecture">All architecture ↗</a></header>
+<nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
 <p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
 <script>
@@ -42,6 +46,7 @@ function layout(){
  cols=Math.max(min,Math.min(cols,max));grid.style.setProperty('--cols',cols);grid.dataset.n=cols;q('aside button').disabled=cols===min;q('aside button:last-child').disabled=cols===max
 }
 function draw(){
+ grid.className='';q('#label').textContent='Architecture';
  grid.replaceChildren();q('section').replaceChildren();
  for(const m of modes){const b=document.createElement('button');b.textContent=m;b.setAttribute('aria-pressed',String(m===mode));b.onclick=()=>{mode=m;draw();scrollTo(0,0)};q('section').append(b)}
  for(const d of rows){
@@ -58,11 +63,50 @@ function prefer(){cols=innerWidth<=600?2:3;try{cols=Number(localStorage.getItem(
 document.querySelectorAll('aside button').forEach((b,i)=>b.onclick=()=>{cols+=i?1:-1;layout();try{localStorage.setItem('omanGrid'+(innerWidth<=600),cols)}catch{}});
 addEventListener('resize',prefer);prefer();
 const sendai='entry-a-49467537-d10f-438a-b6d3-8e36ff9214d7',reader=q('#reader'),zoom=q('dialog');
+const chairs=[
+ ['egg','Egg Chair','Arne Jacobsen',860,'790–950',1040,370,405,3984,1997,4096,'spec-egg.png'],
+ ['red','Red and Blue Chair','Gerrit Rietveld',655,830,880,330,135,728,321,855,'spec-red.png','rietveld-frame.jpg'],
+ ['swan','Swan Chair','Arne Jacobsen',740,680,770,400,298,3991,2257,4096,'spec-swan.png'],
+ ['barca','Barcelona Chair','Mies van der Rohe & Lilly Reich',749,762,768,432,562,3656,2051,4096,'mies_barcelona_dm.jpg','T250Ljoint.webp','T250L'],
+ ['wass','Wassily Chair','Marcel Breuer',787,686,730,419,1704,4431,2371,4800,'breuer_wassily_dm.jpg','TSA986joint.webp','TSA986']
+];
+let fm='Scale',busy=false;
+const isSeat=()=>['#furniture','#barcelona'].includes(location.hash);
+function furnitureIndex(){
+ grid.className='chairs';grid.replaceChildren();q('section').replaceChildren();
+ q('#label').textContent='Furniture';
+ for(const name of ['Scale','Drawing','Joint','Assembly']){
+ const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===fm));b.onclick=()=>{fm=name;furnitureIndex();scrollTo(0,0);q('section [aria-pressed=true]').focus({preventScroll:true})};q('section').append(b)
+ }
+ for(const [key,title,designer,w,dep,H,seat,top,bottom,x,h,plan,joint,file] of chairs){
+ const scale=fm==='Scale',src=scale?'photos-'+key+'.webp':fm==='Drawing'?plan:fm==='Joint'?joint:file&&file+'explode.webp';
+ if(!src)continue;
+ const a=document.createElement('a');a.href=key==='barca'?'#barcelona':'./#Archive/Furniture/'+key;
+ a.innerHTML='<figure><img decoding="async" alt=""></figure><article>'+escaped(title)+'</article><footer>'+escaped(designer)+'</footer><div class="dims">W '+w+'　D '+dep+'　H '+H+' mm<br>Seat '+seat+' mm</div>';
+ const im=a.querySelector('img'),fig=a.querySelector('figure');im.src=src;
+ if(scale){
+ const u=100*H/((bottom-top)*1300);
+ fig.className='scaled';im.style.height=h*u+'%';im.style.left=(50-x*u)+'%';im.style.bottom=-(h-bottom)*u+'%';
+ fig.style.setProperty('--seat',100*seat/1300+'%');
+ }else if(file&&fm!=='Drawing'){
+ const swap=document.createElement('img');swap.src=file+(fm==='Joint'?'jointcovered':'support')+'.webp';swap.alt='';swap.className='swap';fig.append(swap)
+ }
+ grid.append(a)
+ }
+ q('#count').textContent=grid.childElementCount+' / '+chairs.length;
+ q('#status').hidden=false;q('#status').textContent={Scale:'제품 높이에 맞춰 바닥선을 맞췄어. 점선은 좌면 높이야. 사진의 폭과 깊이는 촬영 각도에 따라 달라져.',Drawing:'제조사 도면 · 제품별 도면 축척은 서로 달라.',Joint:'리트벨트의 프레임 사진과 Knoll 모델의 접합부. 모델 위에 마우스를 올리면 덮인 상태가 보여.',Assembly:'Knoll 모델의 분해도. 마우스를 올리면 쿠션을 받치는 구조가 보여.'}[fm];layout()
+}
+
 function showProject(){
  const furniture=location.hash==='#barcelona',d=rows.find(v=>v.key===sendai),active=furniture||location.hash==='#sendai'&&!!d?.supplement;
  if(zoom.open)zoom.close();
  reader.hidden=!active;grid.hidden=q('nav').hidden=active;
- q('.fLink').href=furniture?'#':'#barcelona';q('.fLink').textContent=furniture?'Architecture':'Furniture';
+ q('.fLink').href=isSeat()?'#':'#furniture';q('.fLink').textContent=isSeat()?'Architecture':'Furniture';
+ const all=q('header a:last-child');all.href=isSeat()?'./#Archive/Furniture':'./#Archive/Architecture';all.textContent=isSeat()?'All furniture ↗':'All architecture ↗';
+ q('#status').hidden=true;
+ if(location.hash==='#furniture'){reader.replaceChildren();document.title='Furniture · Oman Archive';furnitureIndex();return}
+ if(!furniture&&!rows.length){grid.replaceChildren();q('section').replaceChildren();q('#label').textContent='Architecture';q('#count').textContent='';q('#status').hidden=false;if(!busy){q('#status').textContent='건축 기록을 불러오는 중…';start()}return}
+ if(!isSeat()&&grid.classList.contains('chairs'))draw();
  document.title=(furniture?'Barcelona Chair':active?'Sendai Mediatheque':'Architecture')+' · Oman Archive';
  if(!active){reader.replaceChildren();return}
  
@@ -91,7 +135,7 @@ function showProject(){
  return el
  }
  if(furniture){
- reader.innerHTML='<div class="intro"><div><h1>Barcelona<br>Chair</h1><div class="muted">Ludwig Mies van der Rohe<br>Knoll　250L</div></div><div class="jump"><a href="./#Archive/Furniture">← Furniture</a></div>';
+ reader.innerHTML='<div class="intro"><div><h1>Barcelona<br>Chair</h1><div class="muted">Ludwig Mies van der Rohe<br>Knoll　250L</div></div><div class="jump"><a href="#furniture">← Furniture</a></div>';
  const product='https://www.knoll.com/product/barcelona-chair',cad='https://www.knoll.com/design-plan/resources/furniture-symbols/showcase-symbols';
  const model=(key,caption)=>({src:'T250L'+key+(['front','side','axon'].includes(key)?'.svg':'.webp'),caption,page:cad});
  const photo=(src,caption)=>({src,caption,page:product});
@@ -130,9 +174,8 @@ function enlarge(slides,i){
 addEventListener('hashchange',showProject)
 
 async function start(){
- try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>recordItem('a',id,row));draw();if(location.hash!=='#barcelona')showProject();q('#status').hidden=true}
- catch(e){q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}
+ busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>recordItem('a',id,row));if(!isSeat()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
+ catch(e){if(!isSeat())q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}finally{busy=false}
 }
-if(location.hash==='#barcelona')showProject();
-start();
+if(isSeat())showProject();else start();
 </script></body></html>

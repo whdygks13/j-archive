@@ -82,8 +82,14 @@ main.bookIndex{display:block}.bookIndex>a{display:grid;grid-template-columns:48p
 #dots button.single[data-state=done]{background:#222;border-radius:50%;width:16px;height:16px}
 #dots button.on,#dots button:hover{outline:1px solid #777;outline-offset:4px}
 @media(max-width:750px){#visitMenu{gap:11px;flex-wrap:wrap;margin:-7px 0 26px}#visitMenu small{width:100%}#mapCard{bottom:28px}#dots button.single{width:13px;height:13px}}
+header .global{display:flex;gap:clamp(16px,2.2vw,38px);align-items:center}header .global a{display:block!important;font-size:14px;text-transform:none!important;white-space:nowrap}header .global a[aria-current]{text-decoration:underline;text-underline-offset:5px}
+.objectGrid figure{aspect-ratio:1;border:1px solid #ededeb;padding:10%;position:relative}
+.objectGrid figure small{position:absolute;top:12px;left:14px;font-size:11px;z-index:1}
+.objectGrid footer{font-size:13px;color:#777;margin-top:4px}.altView{opacity:0;transition:opacity .35s ease;background:white}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.objectGrid a:hover .altView{opacity:1}}
+@media(max-width:1000px){header,header.booksHead{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;height:auto;padding:18px 0}header .global{flex-wrap:wrap;gap:12px 18px}header .global a{font-size:12px}.objectGrid figure small{top:5px;left:6px;font-size:9px}}
 </style></head><body>
-<header><a href="./">Oman Archive<span>John Jo</span></a><a class="fLink" href="#furniture">Furniture</a><a href="#exhibitions">Exhibitions</a><a class="bLink" href="#books">Books</a><a href="./#Archive/Architecture">All architecture ↗</a></header>
+<header><a href="./">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
 <p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
@@ -168,7 +174,6 @@ function eventView(){
  const kind=location.hash.split('/')[0].slice(1),title=kind==='talks'?'Talks':'Exhibitions';
  document.title=title+' · Oman Archive';q('#label').textContent=title;q('#count').textContent='';q('section').replaceChildren();q('aside').hidden=true;
  grid.hidden=reader.hidden=true;q('nav').hidden=false;bookArea.hidden=false;bookArea.replaceChildren();
- q('.fLink').href='#furniture';q('.fLink').textContent='Furniture';q('header a:last-child').href='#';q('header a:last-child').textContent='Architecture';
  if(!events){q('#status').hidden=false;q('#status').textContent='기록을 불러오는 중…';readBooks();return}
  q('#status').hidden=true;
  const items=events.filter(v=>v.kind===kind);q('#count').textContent=items.length;
@@ -219,7 +224,6 @@ function bookView(){
  if(!location.hash.startsWith('#books'))return eventView();
  document.title='Books · Oman Archive';q('#label').textContent='Books';q('section').replaceChildren();q('aside').hidden=true;
  grid.hidden=reader.hidden=true;q('nav').hidden=false;bookArea.hidden=false;bookArea.replaceChildren();q('#count').textContent='';
- q('.fLink').href='#furniture';q('.fLink').textContent='Furniture';q('header a:last-child').href='#';q('header a:last-child').textContent='Architecture';
  if(!libraryRows){q('#status').hidden=false;q('#status').textContent='서적 기록을 불러오는 중…';readBooks();return}
  q('#status').hidden=true;
  if(!libraryRows.length){bookArea.textContent='공개된 책이 없습니다.';return}
@@ -361,7 +365,40 @@ async function atlasView(){
  }catch{msg.textContent='지도를 불러오지 못했습니다. 목록에서 작품을 선택해 주세요.'}
 }
 
+const samPdf='https://www.davidegroppi.com/Site/Products/1A373-1A374-1A375-1A376-SAMPEI/Datasheet/1A373-1A374-1A375-1A376-SAMPEI.pdf';
+const originalLamp='https://www.anglepoise.com/product-category/original-1227/original-1227-desk-lamp/';
+const spareSpring='https://www.anglepoise.com/product/apex-range-zinc-plated-spring-set-grey/';
+const samDrawings=[
+ ['230','2,150','795','가장 낮은 모델. 260과 수평 치수 차이는 약 15mm다.'],
+ ['260','2,350','810','230보다 높이는 약 200mm 늘지만 상단 수평 치수는 약 15mm 늘어난다.'],
+ ['290','2,600','1,000','260보다 높이가 약 250mm, 상단 수평 치수가 약 190mm 늘어난다.'],
+ ['440','3,900','1,500','290보다 높이가 약 1,300mm, 상단 수평 치수가 약 500mm 늘어난다.']
+].map(([name,height,reach,note],i)=>({name,height,reach,note,src:'sam'+(i+1)+'.svg',title:'SAMPEI '+name+' · Davide Groppi',flux:i===3?'1,859 / 1,943':'1,795 / 1,890'}));
+const objects=[
+ {key:'lamp',title:'Anglepoise 1227',by:'George Carwardine · 1935',type:'Desk lamp',src:'lamp.webp',url:'https://commons.wikimedia.org/wiki/File:Anglepoise1227.jpg',note:'관절을 몇 번 꺾어도 갓은 원하는 높이에 머문다. 손을 놓는 순간에 비로소 드러나는 균형.',process:[['Arm','갓을 움직일 때 팔의 각도와 받침에서 갓까지의 수평 거리가 함께 바뀐다.'],['Balance','스프링의 장력이 팔과 갓의 무게를 지탱한다. 받침 쪽의 짧은 움직임이 팔 끝에서 얼마나 커지는지 따라가 보자.']],links:[['Anglepoise · Original 1227',originalLamp],['Spring kit · 1227','https://www.anglepoise.com/product/original-1227-spring-kit/']]},
+ {key:'joint',title:'Anglepoise 90',by:'Anglepoise · Model 90',type:'Spring detail',src:'joint.webp',url:'https://commons.wikimedia.org/wiki/File:Anglepoise_90_close_up_springs.jpg',note:'조명에서 빛을 내는 부분을 지우고 스프링만 본다. 힘이 걸리는 방향이 그대로 선이 된다.',process:[['Spring','스프링 양 끝이 걸리는 위치를 따라가면 힘이 작용하는 방향이 보인다.'],['Connection','사진은 Model 90의 접합부다. 1227과 비교할 때는 배치만 살펴보고 부품의 호환 여부는 제조사 자료에서 확인한다.']],links:[['Anglepoise · Spring set',spareSpring]]},
+ {key:'sam',title:'SAMPEI',by:'Enzo Calabrese & Davide Groppi · 2011',type:'Floor lamp',src:'sam0.jpg',url:'https://www.davidegroppi.com/en/product/sampei-p727',note:'바닥 한 점에서 출발한 가느다란 선이 멀리 떨어진 자리에 빛을 놓는다.',process:[['Base','네 모델 모두 강철 받침의 폭은 450mm다.'],['Joint','받침 쪽 조인트는 연마한 AISI 316L 스테인리스다. 기술서에는 내부 고정 방식과 회전 범위가 표시되지 않았다.'],['Stem','유리섬유 지지대는 낚싯대처럼 길이를 따라 휘어진다. 끝에는 직접광을 내는 LED 모듈이 달린다.']],links:[['Davide Groppi · Technical sheet ↗ PDF',samPdf]]}
+];
+const objectPath=()=>location.hash==='#objects'||location.hash.startsWith('#objects/');
+let om='Grid';
+function objectList(){
+ reader.hidden=true;reader.replaceChildren();grid.hidden=q('nav').hidden=false;grid.replaceChildren();q('section').replaceChildren();q('#status').hidden=true;
+ document.title='Objects · Oman Archive';q('#label').textContent='Objects';q('#count').textContent=objects.length;
+ const boxes=om==='Grid';grid.className=boxes?'objectGrid':'bookIndex';q('aside').hidden=!boxes;
+ for(const name of ['Grid','Index']){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===om));b.onclick=()=>{om=name;objectList()};q('section').append(b)}
+ objects.forEach((o,i)=>{
+ const a=document.createElement('a');a.href='#objects/'+o.key;
+ a.innerHTML=(boxes?'<figure><img alt="" src="'+o.src+'"><small>O.'+num(i)+'</small>'+(o.key==='sam'?'<img class="altView" alt="" src="sampei-05.webp">':'')+'</figure>':'<small>O.'+num(i)+'</small>')+'<article>'+o.title+'<div class="evBy">'+o.type+'</div></article><footer>'+o.by+'</footer>';
+ grid.append(a)
+ });layout()
+}
+function siteNav(){
+ const key=objectPath()?'objects':isSeat()?'furniture':isBooks()?location.hash.split('/')[0].slice(1):location.hash==='#map'?'map':'';
+ for(const a of document.querySelectorAll('header [data-page]')){if(a.dataset.page===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+}
+
 function showProject(){
+ siteNav();
  q('#visitMenu').hidden=true;atlasRun++;
  if(liveMap){liveMap.remove();liveMap=null}
  const fromMap=!q('#atlas').hidden;
@@ -374,14 +411,15 @@ function showProject(){
  if(grid.classList.contains('covers')||grid.classList.contains('bookIndex'))grid.className='chairs';
  if(['Books','Exhibitions','Talks'].includes(q('#label').textContent)&&rows.length&&!isSeat())draw();
 
- const furniture=currentChair(),d=rows.find(v=>v.key===sendai),active=furniture||location.hash==='#sendai'&&!!d?.supplement;
+ const obj=objectPath()&&objects.find(o=>location.hash==='#objects/'+o.key);
+ if(objectPath()&&!obj){objectList();return}
+ if(q('#label').textContent==='Objects'&&!objectPath()&&rows.length&&!isSeat())draw();
+ const furniture=currentChair(),d=rows.find(v=>v.key===sendai),active=!!obj||!!furniture||location.hash==='#sendai'&&!!d?.supplement;
  if(zoom.open)zoom.close();
  reader.hidden=!active;grid.hidden=q('nav').hidden=active;
- q('.fLink').href=isSeat()?'#':'#furniture';q('.fLink').textContent=isSeat()?'Architecture':'Furniture';
- const all=q('header a:last-child');all.href=isSeat()?'./#Archive/Furniture':'./#Archive/Architecture';all.textContent=isSeat()?'All furniture ↗':'All architecture ↗';
  q('#status').hidden=true;
  if(location.hash==='#furniture'){reader.replaceChildren();document.title='Furniture · Oman Archive';furnitureIndex();return}
- if(!furniture&&!rows.length){grid.replaceChildren();q('section').replaceChildren();q('#label').textContent='Architecture';q('#count').textContent='';q('#status').hidden=false;if(!busy){q('#status').textContent='건축 기록을 불러오는 중…';start()}return}
+ if(!obj&&!furniture&&!rows.length){grid.replaceChildren();q('section').replaceChildren();q('#label').textContent='Architecture';q('#count').textContent='';q('#status').hidden=false;if(!busy){q('#status').textContent='건축 기록을 불러오는 중…';start()}return}
  if(!isSeat()&&grid.classList.contains('chairs'))draw();
  if(location.hash==='#map'){atlasView();return}
  document.title=(furniture?furniture[1]:active?'Sendai Mediatheque':'Architecture')+' · Oman Archive';
@@ -410,6 +448,23 @@ function showProject(){
  view.onclick=()=>enlarge(slides,view.classList.contains('pair')&&view.matches(':hover')&&matchMedia('(hover:hover) and (pointer:fine)').matches?i+1:i);strip.append(f)
  });
  return el
+ }
+ if(obj){
+ document.title=obj.title+' · Oman Archive';
+ const sam=obj.key==='sam',pic=(src,caption)=>({src,caption,page:obj.url});
+ reader.innerHTML='<div class="intro"><div><h1>'+obj.title+'</h1><div class="muted">'+obj.by+'<br>'+obj.type+'</div></div></div><div class="jump"><a href="#objects">← Objects</a></div>';
+ const photos=[pic(obj.src,obj.title+' · '+(sam?'Davide Groppi':'Wikimedia Commons'))];
+ if(sam)photos.push(pic('sampei-05.webp','Table & base'),pic('sampei-03.webp','In situ'));
+ const g=gallery('Photographs',photos);g.insertAdjacentHTML('beforeend','<p>감상 초안　'+obj.note+'</p>');
+ if(sam){
+ const dr=gallery('Drawings',samDrawings.map(x=>({src:x.src,caption:'SAMPEI '+x.name+'　H ≈ '+x.height+' mm　/　Reach ≈ '+x.reach+' mm',page:samPdf})));
+ dr.insertAdjacentHTML('beforeend','<p>제조사 도면의 높이와 상단 수평 치수. 화면에 표시되는 도면의 축척은 모델마다 다릅니다.</p>');
+ }
+ const section=sam?gallery('Details',[pic('sampei-02.webp','Stem & head'),pic('sampei-08.webp','Head & direction')]):block('Details');
+ section.insertAdjacentHTML('beforeend','<div class="stages">'+obj.process.map(([title,note])=>'<div>'+title+'<p>'+note+'</p></div>').join('')+'</div>');
+ const refs=block('References');for(const [label,url] of [[sam?'Davide Groppi · SAMPEI':'Photograph · Wikimedia Commons',obj.url],...obj.links])refs.insertAdjacentHTML('beforeend','<a class="ref" target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a>');
+ const related=block('Related');related.insertAdjacentHTML('beforeend','<div class="stages">'+objects.filter(x=>x!==obj).map(x=>'<a class="recommend" href="#objects/'+x.key+'"><img loading="lazy" alt="" src="'+x.src+'">'+x.title+' ↗<br><small>'+x.type+'</small></a>').join('')+'</div>');
+ scrollTo(0,0);return
  }
  if(furniture){
  const [key,title,designer,w,dep,H,seat,,,,,plan,joint,file]=furniture;
@@ -470,8 +525,8 @@ function enlarge(slides,i){
 addEventListener('hashchange',showProject)
 
 async function start(){
- busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>({...recordItem('a',id,row),xy:coordsOf(row.coords)}));if(!isSeat()&&!isBooks()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
- catch(e){if(!isSeat()&&!isBooks())q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}finally{busy=false}
+ busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>({...recordItem('a',id,row),xy:coordsOf(row.coords)}));if(!isSeat()&&!isBooks()&&!objectPath()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
+ catch(e){if(!isSeat()&&!isBooks()&&!objectPath())q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}finally{busy=false}
 }
-if(isSeat()||isBooks())showProject();else start();
+if(isSeat()||isBooks()||objectPath())showProject();else start();
 </script></body></html>

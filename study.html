@@ -74,7 +74,7 @@ function showProject(){
  const el=block(label);
  el.innerHTML+='<div class="strip"></div>';
  const strip=el.querySelector('.strip'),h=el.querySelector('h2');
- h.innerHTML+='<span><button aria-label="Previous">←</button><button aria-label="Next">→</button></span>';
+ if(slides.length>1)h.innerHTML+='<span><button aria-label="Previous">←</button><button aria-label="Next">→</button></span>';
  let cur=0;
  const step=n=>{cur=(n+slides.length)%slides.length;strip.scrollTo({left:strip.children[cur].offsetLeft,behavior:'smooth'})};
  h.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>step(cur+(i?1:-1)));
@@ -98,8 +98,8 @@ function showProject(){
  gallery('Photographs',[photo('photos-barca.webp','Knoll · 250L'),photo('KNO_BAR_6043.jpg','프레임의 교차부'),photo('KNO_BAR_3930.jpg','쿠션과 스트랩')]);
  const dim=gallery('Dimensions',[photo('mies_barcelona_dm.jpg','Knoll · 250L')]);
  dim.insertAdjacentHTML('beforeend','<div class="facts measures"><div>Width<br>749 mm</div><div>Depth<br>762 mm</div><div>Height<br>768 mm</div><div>Seat height<br>432 mm</div></div><p>Knoll의 인치 표기 29.5 × 30 × 30.25 in, 좌면 높이 17 in을 밀리미터로 환산해 반올림했다.</p>');
- gallery('Drawings',[model('front','Front'),model('side','Side'),model('axon','Axonometric')]).insertAdjacentHTML('beforeend','<p>Knoll T250L 3D 모델에서 투영한 선화. 제품 치수는 Dimensions의 제조사 도면을 기준으로 한다.</p>');
- gallery('Assembly',[model('frame','01　Frame'),model('support','02　Leather straps'),model('study','03　Cushions'),model('explode','04　Exploded view')]).insertAdjacentHTML('beforeend','<p>모델에서 부품을 분리해 지지 관계를 살펴본 순서다. 스테인리스 사양은 304 강재를 성형하고 용접한 뒤 손으로 연마한다. 등과 좌면의 쿠션은 가죽 띠 17개가 받친다.</p>');
+ gallery('Drawings',[model('axon','Axonometric'),model('explode','Exploded view')]).insertAdjacentHTML('beforeend','<p>Knoll T250L 모델에서 추출한 축측도와 분해 렌더. 프레임과 가죽 띠, 쿠션이 겹치는 위치를 비교할 수 있다.</p>');
+ gallery('Assembly',[model('frame','01　Frame'),model('support','02　Leather straps'),model('study','03　Cushions')]).insertAdjacentHTML('beforeend','<p>모델에서 부품을 분리해 지지 관계를 살펴본 순서다. 스테인리스 사양은 304 강재를 성형하고 용접한 뒤 손으로 연마한다. 등과 좌면의 쿠션은 가죽 띠 17개가 받친다.</p>');
  gallery('Joint',[model('jointcovered','쿠션을 올린 상태'),model('joint','쿠션 아래 가로대와 가죽 띠'),model('cross','프레임 교차부')]).insertAdjacentHTML('beforeend','<p>앞 가로대에서 가죽 띠가 꺾이는 지점을 따라가면 쿠션을 받치는 구조가 보인다. 띠 끝의 체결 부품과 용접 단면은 모델에 표현되지 않았다.</p>');
  block('References').innerHTML+='<a class="ref" href="'+product+'">Knoll · Barcelona Chair ↗</a><a class="ref" href="'+cad+'">Knoll · 3D models ↗</a>';
  block('Related').innerHTML+='<a class="recommend" href="https://www.knoll.com/design-plan/product/barcelona-stool">Barcelona Stool ↗<br><span class="muted">Ludwig Mies van der Rohe</span></a>';
@@ -122,7 +122,7 @@ function showProject(){
 function enlarge(slides,i){
  const img=zoom.querySelector('img'),buttons=zoom.querySelectorAll('button');
  function move(v){i=(i+v+slides.length)%slides.length;img.alt=slides[i].caption||'Image '+(i+1);img.src=slides[i].src;zoom.querySelector('div').textContent=(i+1)+' / '+slides.length+'　'+(slides[i].caption||'')}
- buttons[0].onclick=()=>zoom.close();buttons[1].onclick=()=>move(-1);buttons[2].onclick=()=>move(1);
+ buttons[1].hidden=buttons[2].hidden=slides.length===1;buttons[1].style.gridColumn='1';img.style.gridColumn='2';buttons[0].onclick=()=>zoom.close();buttons[1].onclick=()=>move(-1);buttons[2].onclick=()=>move(1);
  zoom.onkeydown=e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)};
  let start;zoom.ontouchstart=e=>start=e.touches[0].clientX;zoom.ontouchend=e=>{let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>50&&e.touches.length===0)move(dx<0?1:-1)};
  move(0);zoom.showModal()

@@ -51,8 +51,10 @@ main.bookIndex{display:block}.bookIndex>a{display:grid;grid-template-columns:48p
 .bookIndex article,.covers article{text-transform:none}#bookHint{font-size:12px;line-height:1.75;color:#777}
 @media(max-width:720px){header .bLink{margin-right:0}.shelf{--unit:225px;gap:4px;padding-top:16px}.volume{width:34px}#selection,#bookPage{grid-template-columns:1fr;gap:20px;margin:25px 0}#bookPage img{height:38vh}.bookIndex>a{grid-template-columns:20px 1.7fr 1fr;gap:9px}.binding b{font-size:12px}#selection p{font-size:13px}header a:last-child{display:none}header.booksHead a:last-child{display:block}header.booksHead{gap:9px}header.booksHead .fLink{margin-right:0}header .fLink{margin-left:auto;margin-right:12px}}
 @media(prefers-reduced-motion:reduce){.volume,.binding,.jacket{transition:none}}
-.volume.noCover[aria-expanded=true] .binding{opacity:1;transform:none}.noCover:empty:after{content:"Cover unavailable"}</style></head><body>
-<header><a href="./">Oman Archive<span>John Jo</span></a><a class="fLink" href="#furniture">Furniture</a><a class="bLink" href="#books">Books</a><a href="./#Archive/Architecture">All architecture ↗</a></header>
+.volume.noCover[aria-expanded=true] .binding{opacity:1;transform:none}.noCover:empty:after{content:"Cover unavailable"}.exGrid figure{position:relative;aspect-ratio:1.12}.exGrid figure small{position:absolute;bottom:0;right:0;padding:4px 7px;background:white}.evBy,.exGrid footer{font-size:13px;color:#828282;margin-top:5px}.exGrid article{text-transform:none}.exGrid footer{line-height:1.6}#library .intro h1{word-break:keep-all;overflow-wrap:anywhere}#library .jump a:nth-child(2){margin-right:0}
+@media(max-width:720px){header.booksHead,header{flex-wrap:wrap;gap:10px;height:auto;padding:18px 0}header.booksHead a:first-child span{display:none}header.booksHead a:last-child{display:block}header.booksHead a:first-child{width:100%}.exGrid footer,.evBy{font-size:11px}}
+</style></head><body>
+<header><a href="./">Oman Archive<span>John Jo</span></a><a class="fLink" href="#furniture">Furniture</a><a href="#exhibitions">Exhibitions</a><a class="bLink" href="#books">Books</a><a href="./#Archive/Architecture">All architecture ↗</a></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
 <p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
@@ -128,16 +130,47 @@ function furnitureIndex(){
 
 const bookIds=["04718793-4971-43da-8e9f-402e62edbe7a", "34160f1c-4433-4cff-ab84-965db8260e71", "35598ae1-f50a-49cb-96d3-836dc17b3df3", "395dc5cc-fee5-47d4-b904-d151c09cfc29", "3a472a70-e3ae-4dd4-af9f-7b02e3148bc7", "5993f992-db31-46df-a0a7-045ef8d82aea", "6764b1aa-b52e-4877-bd0a-15535bdcf5f4", "7f982ad4-3939-4159-ad5b-401f20c32819", "8f83bc99-f187-4e76-a440-bb0a3262b7a5", "be648b93-0eaa-41ef-bc2b-c2a03c16587a", "c594b4de-0acc-40b1-8eeb-ca44c9564bba", "c6948ec3-d65e-4927-acd5-562ceb322bc1", "cd122c09-3234-4cdd-afda-29ff27eb5c6a", "d6a9c590-7ca1-41d1-bf0b-acb0fcee3533", "e32bc625-86ed-46ca-9fee-295d23c4710e", "e360bd7e-9426-400c-8fdf-adc35a3744bb", "fcc8147e-6268-407b-a05d-71e862347542"];
 const palette=['#e9c7ce','#e4e1df','#222222','#183b54','#f6f4ef','#aeaeac','#606063','#eeeae5','#abc5e9','#faf9f5','#ff8765','#d8dfcd','#e3e2e0','#afa99e','#646565','#242525','#dcdcdc'];
-const bookArea=q('#library'),isBooks=()=>/^#books(?:\/|$)/.test(location.hash);
+const bookArea=q('#library'),isBooks=()=>/^#(?:books|exhibitions|talks)(?:\/|$)/.test(location.hash);
 let libraryRows,bookLoading=false,selectedBook=0,bookMode='Shelf';
+const eventKeys={"1287d7cd-8bb1-43ba-bd8c-81ce643c06a4": "exhibitions", "169e1438-9cb5-4584-941d-2b68c5379c60": "exhibitions", "21dfb670-8066-4f7c-b245-1558a7fd8f19": "exhibitions", "2b42c3e6-01d0-4a40-bb50-f80aa783f356": "talks", "2e8c09d3-0613-4642-9d25-c0c530309fe4": "exhibitions", "34ea18f3-329f-4c4e-b1d2-284ec5c148fa": "exhibitions", "3f8a5d41-e153-4a3d-acb7-28f6a56b5515": "exhibitions", "406a883d-bce3-461b-b2c9-63ae4145bd6f": "exhibitions", "44a175c2-9593-4993-847d-e6088d96b60c": "exhibitions", "545e072a-bbeb-4c22-92bb-ff4086833a50": "exhibitions", "6f26bf05-b649-4dab-b257-cf75ca5a3ee7": "exhibitions", "8bd9b122-dc61-43c4-ba82-12dec6613d11": "talks", "a839e1e7-e532-4559-9f57-3c2b3f4156e9": "exhibitions", "ab088d8a-daba-4288-bba5-cd7171296693": "exhibitions", "b183855e-cb77-4cb0-b172-42835b673a26": "exhibitions", "baba6258-89e2-4471-93a8-1f64e1b2bb15": "talks", "bc16f10a-f641-48ab-8940-741dac954281": "talks", "c133fdfa-1f71-417a-8599-bc09e9d7fa6f": "exhibitions", "c294133f-7e04-43db-911b-675e6147aca7": "talks", "ce37b574-15e7-492f-82e7-d62585ff5c28": "exhibitions", "e418ae15-5990-4989-bf8e-1298843faca5": "exhibitions", "e7b0748a-1b7f-4f1f-a60e-ea25fabe7090": "exhibitions", "e98879b5-7ee4-4aeb-9b0a-df50870631cc": "talks", "eca1e8c6-c26d-450d-a354-e9fa9e0bbee9": "talks", "fa986633-eb34-405f-a2b7-896682528e18": "exhibitions", "fb45d389-51a8-47f7-afb7-cf2456f137d2": "exhibitions"};
+let events,eventMode='Images';
+function eventView(){
+ const kind=location.hash.split('/')[0].slice(1),title=kind==='talks'?'Talks':'Exhibitions';
+ document.title=title+' · Oman Archive';q('#label').textContent=title;q('#count').textContent='';q('section').replaceChildren();q('aside').hidden=true;
+ grid.hidden=reader.hidden=true;q('nav').hidden=false;bookArea.hidden=false;bookArea.replaceChildren();
+ q('.fLink').href='#furniture';q('.fLink').textContent='Furniture';q('header a:last-child').href='#';q('header a:last-child').textContent='Architecture';
+ if(!events){q('#status').hidden=false;q('#status').textContent='기록을 불러오는 중…';readBooks();return}
+ q('#status').hidden=true;
+ const items=events.filter(v=>v.kind===kind);q('#count').textContent=items.length;
+ const i=items.findIndex(v=>v.href===location.hash);
+ if(i>=0){
+ const d=items[i];document.title=d.title+' · Oman Archive';q('nav').hidden=true;
+ bookArea.innerHTML='<div class="intro"><div><h1>'+escaped(d.title)+'</h1><footer>'+escaped(d.author)+'<br>'+escaped(d.info)+'</footer></div></div><div class="jump"><a href="#'+kind+'">← '+title+'</a><a href="'+items[(i+1)%items.length].href+'">Next →</a></div><div class="chapter"><div class="strip"></div><p></p></div>';
+ const strip=bookArea.querySelector('.strip');
+ d.photos.forEach((p,j)=>{const cell=document.createElement('div');cell.innerHTML='<button class="view"><img loading="lazy" referrerpolicy="no-referrer" alt=""></button><div class="caption">'+num(j)+' / '+num(d.photos.length)+'　'+escaped(p.caption)+'</div>';const img=cell.querySelector('img');img.alt=p.caption||d.title;img.src=p.src;cell.querySelector('button').onclick=()=>enlarge(d.photos,j);strip.append(cell)});
+ if(d.photos.length>1){for(const dir of [-1,1]){const btn=document.createElement('button');btn.textContent=dir<0?'←':'→';btn.setAttribute('aria-label',dir<0?'이전 사진':'다음 사진');btn.onclick=()=>strip.scrollBy({left:dir*strip.clientWidth*.8,behavior:'smooth'});bookArea.querySelector('.jump').append(btn)}}
+ bookArea.querySelector('p').textContent=d.note;
+ if(d.source)bookArea.querySelector('.chapter').insertAdjacentHTML('beforeend','<a class="ref" href="'+escaped(d.source)+'" target="_blank" rel="noopener">Source ↗</a>');
+ scrollTo(0,0);return
+ }
+ for(const name of ['Images','Index',kind==='talks'?'Exhibitions':'Talks']){
+ const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===eventMode));b.onclick=()=>{if(name==='Talks'||name==='Exhibitions'){location.hash='#'+name.toLowerCase();return}eventMode=name;eventView();scrollTo(0,0)};q('section').append(b)}
+ const pics=eventMode==='Images';grid.hidden=false;grid.replaceChildren();grid.className=pics?'exGrid':'bookIndex';q('aside').hidden=!pics;
+ items.forEach((b,j)=>{
+ const a=document.createElement('a');a.href=b.href;a.innerHTML=(pics?'<figure></figure>':'<small>'+num(j)+'</small>')+'<article>'+escaped(b.title)+'<div class="evBy">'+escaped(b.author)+'</div></article><footer>'+escaped(b.info)+'</footer>';
+ if(pics){const f=a.querySelector('figure');f.append(coverOf(b));if(b.photos.length>1)f.insertAdjacentHTML('beforeend','<small>+ '+(b.photos.length-1)+'</small>')}
+ grid.append(a)
+ });layout()
+}
+
 function ingestBooks(data){
  const index=new Map(data);
- libraryRows=bookIds.flatMap((id,n)=>{
+ const collect=(ids)=>ids.flatMap((id,n)=>{
  const v=index.get(id);
  if(!v||v.private===true||v.public===false||v.published===false||v.visibility==='private'||v.status==='draft')return [];
  const d=recordItem('e',id,v);
- return [{...d,n,href:'#books/'+encodeURIComponent(id),cover:d.photos[0]?.src}];
- });
+ const kind=eventKeys[id]||'books';return [{...d,n,kind,href:'#'+kind+'/'+encodeURIComponent(id),cover:d.photos[0]?.src}];
+ });libraryRows=collect(bookIds);events=collect(Object.keys(eventKeys));
 }
 async function readBooks(){
  if(bookLoading)return;bookLoading=true;
@@ -153,6 +186,7 @@ function coverOf(b){
  return img
 }
 function bookView(){
+ if(!location.hash.startsWith('#books'))return eventView();
  document.title='Books · Oman Archive';q('#label').textContent='Books';q('section').replaceChildren();q('aside').hidden=true;
  grid.hidden=reader.hidden=true;q('nav').hidden=false;bookArea.hidden=false;bookArea.replaceChildren();q('#count').textContent='';
  q('.fLink').href='#furniture';q('.fLink').textContent='Furniture';q('header a:last-child').href='#';q('header a:last-child').textContent='Architecture';
@@ -202,7 +236,7 @@ function showProject(){
  q('header').classList.toggle('booksHead',isBooks());if(isBooks()){bookView();return}
  bookArea.hidden=true;bookArea.replaceChildren();q('aside').hidden=false;
  if(grid.classList.contains('covers')||grid.classList.contains('bookIndex'))grid.className='chairs';
- if(q('#label').textContent==='Books'&&rows.length&&!isSeat())draw();
+ if(['Books','Exhibitions','Talks'].includes(q('#label').textContent)&&rows.length&&!isSeat())draw();
 
  const furniture=currentChair(),d=rows.find(v=>v.key===sendai),active=furniture||location.hash==='#sendai'&&!!d?.supplement;
  if(zoom.open)zoom.close();

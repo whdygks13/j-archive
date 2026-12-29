@@ -167,7 +167,7 @@ body:has(#feed:not([hidden])) header .global a{font-size:13px}
 </style></head><body>
 <header><a onclick="if(location.hash==='#home')scrollTo(0,0)" href="#home">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
-<p id="status" role="status">건축 기록을 불러오는 중…</p><div id="feed" hidden></div><main></main><div id="searchArea" hidden><div class="queryLine"><input type="search" id="archiveQuery" aria-label="아카이브 전체 검색" placeholder="Title, designer, place…" autocomplete="off"><button id="resetQuery">Reset</button></div><div id="scopes"></div><div id="searchMsg" role="status"></div><div id="hits"></div></div><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
+<p id="status" role="status">건축 기록을 불러오는 중…</p><div id="feed" hidden></div><main></main><div id="searchArea" hidden><div class="queryLine"><input type="search" id="archiveQuery" aria-label="아카이브 전체 검색" placeholder="Title, designer, place…" autocomplete="off"><button id="resetQuery">Reset</button></div><div id="scopes"></div><div id="searchMsg" style="color:#777;font-size:13px;margin-bottom:16px" role="status"></div><div id="hits"></div></div><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
 <script>
 const cats={A:'Architecture',E:'Exhibitions'},q=s=>document.querySelector(s),grid=q('main'),modes=['Photo','Plan','Section','Drawing','Detail','Model'],indexed={"3801416276": "Plan", "3127955809": "Plan", "3164940090": "Plan", "1012738142": "Plan", "98634391": "Plan", "2247730446": "Plan", "1909700179": "Plan", "3926293086": "Plan", "2286317403": "Plan", "2513667139": "Plan", "4248428633": "Plan", "542475495": "Plan", "1704955529": "Plan", "3660336266": "Plan", "3467734136": "Plan", "2992682331": "Plan", "297561087": "Plan", "2412061127": "Plan", "860745744": "Plan", "2746595553": "Plan", "1282378746": "Plan", "2713493931": "Plan", "2001560444": "Plan", "1757495355": "Section", "730630799": "Section", "2677198668": "Section", "3898676451": "Section", "2454239651": "Section", "3631758505": "Section", "1078661969": "Section", "94203989": "Section", "140009529": "Section", "2211134363": "Section", "1502245947": "Section", "1555679964": "Section", "992120453": "Section", "810342958": "Section", "2070122668": "Section", "1634669440": "Section", "936668240": "Section", "2260529863": "Model", "4177310475": "Model", "1365051446": "Model"};
@@ -420,9 +420,9 @@ async function atlasView(){
  mark()
  }
  function renderList(reframe=true){
- select(null);const term=input.value.trim().toLowerCase();
+ select(null);const terms=input.value.trim().split(/\s+/).map(norm).filter(Boolean);
  for(const b of menu.querySelectorAll('button')){const k=b.dataset.visit;b.setAttribute('aria-pressed',String(filterVisit===k));b.textContent=choices[k]+'　'+rows.filter(x=>x.xy&&(k==='all'||flags.get(x.key)===k)).length}
- items=rows.filter(d=>d.xy&&(filterVisit==='all'||flags.get(d.key)===filterVisit)&&[title(d),by(d),d.title,d.author,d.info].join(' ').toLowerCase().includes(term));
+ items=rows.filter(d=>d.xy&&(filterVisit==='all'||flags.get(d.key)===filterVisit)&&terms.every(t=>withAliases(norm([title(d),by(d),d.title,d.author,d.info].join(' '))).includes(t)));
  q('#count').textContent=items.length+' / '+rows.length;list.replaceChildren();
  if(!items.length)list.textContent='검색 결과가 없습니다.';
  for(const d of items){
@@ -472,15 +472,25 @@ function objectList(){
 const searchArea=q('#searchArea'),queryBox=q('#archiveQuery'),searching=()=>location.hash==='#search';
 let scope='All',archFail=false,bookFail=false,returnY=0;
 const aliases=[
- '안도다다오|다다오안도|안도타다오|tadaoando|andotadao','도요이토|이토도요|이토토요|토요이토|toyoito','렌초피아노|렌조피아노|renzopiano|rpbw','리처드로저스|richardrogers|rshp','노먼포스터|노만포스터|normanfoster|fosterpartners','푸하하하프렌즈|fhhhfriends|fhhh','더블유지엔비|wgnb|백종환','이시가미준야|준야이시가미|junyaishigami','크리스티안케레즈|christiankerez','프라이오토|freiotto','반시게루|시게루반|shigeruban','렘콜하스|렘쿨하스|remkoolhaas','알바알토|알바르알토|alvaraalto','리나보바르디|linabobardi','아르네야콥센|아르네야콥슨|arnejacobsen','마르셀브로이어|marcelbreuer','미스반데어로에|미스반데로에|miesvanderrohe','리트벨트|rietveld','바르셀로나체어|barcelonachair','바실리체어|wassilychair','에그체어|eggchair','스완체어|swanchair','삼페이|sampei','앵글포이즈|anglepoise','센다이미디어테크|sendaimediatheque','존포슨|johnpawson','구마겐고|켄고쿠마|kengokuma','론뮤익|ronmueck','폴케홀름|poulkjærholm','구조|structure','접합|joint'
+ '안도다다오|다다오안도|안도타다오|tadaoando|andotadao','도요이토|이토도요|이토토요|토요이토|toyoito','렌초피아노|렌조피아노|renzopiano|rpbw','리처드로저스|리차드로저스|richardrogers|rshp','노먼포스터|노만포스터|normanfoster|fosterpartners','푸하하하프렌즈|fhhhfriends|fhhh','더블유지엔비|wgnb|백종환','이시가미준야|준야이시가미|junyaishigami','크리스티안케레즈|크리스티앙케레즈|케레즈|케레츠|christiankerez|kerez','리차드마이어|리처드마이어|마이어|richardmeier|meier','프라이오토|freiotto','반시게루|시게루반|shigeruban','렘콜하스|렘쿨하스|remkoolhaas','알바알토|알바르알토|alvaraalto','리나보바르디|linabobardi','아르네야콥센|아르네야콥슨|arnejacobsen','마르셀브로이어|marcelbreuer','미스반데어로에|미스반데로에|miesvanderrohe','리트벨트|rietveld','바르셀로나체어|barcelonachair','바실리체어|wassilychair','에그체어|eggchair','스완체어|swanchair','삼페이|sampei','앵글포이즈|anglepoise','센다이미디어테크|sendaimediatheque','존포슨|johnpawson','구마겐고|켄고쿠마|kengokuma','론뮤익|ronmueck','폴케홀름|poulkjærholm','구조|structure','접합|joint'
 ].map(x=>x.split('|'));
 const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]/gu,'');
+function withAliases(value,body=''){
+ const hay=value+' '+body;
+ return hay+' '+aliases.filter(group=>group.some(t=>value.includes(t))||group.some(t=>t.length>=5&&body.includes(t))).flat().join(' ')
+}
+function nameHint(value){
+ const key=norm(value);
+ if(['리차드마이어','리처드마이어','마이어','richardmeier','meier'].includes(key))return 'Richard Meier';
+ if(['크리스티안케레즈','크리스티앙케레즈','케레즈','케레츠','christiankerez','kerez'].includes(key))return 'Christian Kerez';
+ return ''
+}
 function searchEntries(){
  const result=[];
  function put(cat,title,by,link,img,more){
  const primary=norm(title+' '+by),body=norm(more.join(' '));
- const names=aliases.filter(a=>a.some(t=>primary.includes(t))).flat();
- result.push({cat,title,by,link,img,primary,all:primary+' '+names.join(' ')+' '+body})
+
+ result.push({cat,title,by,link,img,primary,all:withAliases(primary,body)})
  }
  for(const d of rows){const r=d.supplement||{};put('Architecture',r.title||d.title,r.credit||d.author,archLink(d),d.photos[0]?.src,[d.info,d.title,d.author,r.kind,r.theme,r.memo,d.note])}
  for(const [key,t,by] of chairs){const m=chairInfo[key];put('Furniture',t,by,chairLink(key),'photos-'+key+'.webp',[m.id,m.brand,m.reading,m.note,...m.stages.flat()])}
@@ -501,6 +511,7 @@ function searchResults(){
  a.innerHTML='<span>'+(x.img?'<img loading="lazy" referrerpolicy="no-referrer" src="'+escaped(x.img)+'" alt="">':'')+'</span><div>'+escaped(x.title)+'<small>'+escaped(x.by)+'</small></div><small>'+x.cat+' ↗</small>';list.append(a)
  }
  const msg=q('#searchMsg');msg.textContent=busy||bookLoading?'기록을 불러오는 중…':!list.childElementCount?'검색 결과가 없습니다. 다른 검색어나 분류를 선택해 주세요.':'';
+ const hint=nameHint(queryBox.value);if(hint&&!busy&&!bookLoading)msg.textContent=hint+(list.childElementCount?'':' · 이 분류에 검색 결과가 없습니다.');
  if(archFail||bookFail){const retry=document.createElement('button');retry.textContent='일부 기록을 불러오지 못했습니다. 다시 시도';retry.onclick=()=>{if(archFail&&!busy)start();if(bookFail&&!bookLoading)readBooks()};msg.replaceChildren(retry)}
 }
 function searchPage(){

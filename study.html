@@ -91,10 +91,41 @@ header .global{display:flex;gap:clamp(16px,2.2vw,38px);align-items:center}header
 .building h1{overflow-wrap:anywhere;max-width:28ch;text-wrap:balance}.buildingEnd{display:flex;justify-content:space-between;border-top:1px solid #eee;padding-top:24px;gap:28px}.buildingEnd a:last-child{text-align:right}.chapter .facts>div{min-width:0;overflow-wrap:anywhere}.chapter .ref{max-width:100%;overflow-wrap:anywhere}.chapter .strip+.ref{margin-top:32px}.chapter .strip .caption{max-width:min(540px,82vw)}
 #searchArea{max-width:1200px;margin:55px auto}.queryLine{display:flex;gap:18px;border-bottom:1px solid #aaa}#archiveQuery{flex:1;width:0;border:0;font:inherit;font-size:clamp(22px,3vw,40px);padding:14px 0;background:white;color:inherit;outline-offset:4px}#scopes{display:flex;flex-wrap:wrap;gap:8px 25px;margin:20px 0 36px}#scopes button{color:#747474;font-size:13px}#scopes button[aria-pressed=true]{color:#222}#hits a{display:grid;grid-template-columns:90px 1fr auto;align-items:center;gap:28px;padding:16px 0;border-bottom:1px solid #eee}#hits img{height:74px}#hits small{display:block;margin-top:5px}#hits a:hover{color:#686868;text-decoration:none}#hits a:hover div{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:760px){#searchArea{margin:28px auto}#hits a{grid-template-columns:52px 1fr auto;gap:10px}#hits img{height:58px}#hits small{font-size:11px}#scopes{gap:6px 14px}}
+#feed{padding-top:28px}#feed .feature{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(230px,1fr);gap:4vw;align-items:end}
+#feed .heroPic{display:block;height:clamp(330px,52vh,680px);background:#fafafa}
+#feed .heroPic img{object-fit:contain;animation:fadePic .4s ease}
+@keyframes fadePic{from{opacity:.35}to{opacity:1}}
+.featureCopy{display:flex;flex-direction:column;align-self:stretch;align-items:start}
+.featureCopy h1{font:inherit;text-transform:uppercase;font-size:clamp(26px,3vw,52px);line-height:1.15;letter-spacing:-.03em;margin:20px 0 14px}
+.featureCopy p{font-size:14px;line-height:1.8;color:#777;max-width:330px;word-break:keep-all;margin:0 0 28px}
+#storySteps{width:100%;margin-top:auto}
+#storySteps button{width:100%;text-align:left;display:flex;justify-content:space-between;color:#888;padding:12px 0;border-top:1px solid #eee;font-size:14px}
+#storySteps button[aria-pressed=true]{text-decoration:none;color:#222}
+.feedBlock{margin:clamp(76px,10vw,175px) 0 0;border-top:1px solid #ddd;padding-top:16px}
+.feedHead{display:flex;gap:20px;align-items:baseline;margin-bottom:36px}.feedHead a:last-child{margin-left:auto}.feedHead h2{font-size:18px;margin:0}.feedHead small{font-size:12px}
+.homeChairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}.homeChairs a,.feedObjects a{font-size:13px}.homeChairs small,.feedObjects small{display:block;margin-top:6px}
+.feedEvents{display:grid;grid-template-columns:1fr 1.6fr;gap:6vw;align-items:center}.feedEvents img{height:350px}
+.feedRows a{padding:18px 0;border-bottom:1px solid #eee;display:grid;grid-template-columns:1fr minmax(85px,35%);gap:16px;line-height:1.55;word-break:keep-all}
+.feedRows a:first-child{border-top:1px solid #eee}
+.feedRows a:hover{text-decoration:none}
+.feedObjects{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.feedObjects figure{padding:13%}
+#feed .shelf{--unit:clamp(190px,19vw,290px);padding-top:0}
+#feedBookLabel{display:block;margin-top:20px;min-height:40px}
+#feed .foot{display:flex;justify-content:space-between;margin-top:100px;padding-top:20px;border-top:1px solid #ddd}
+@media(hover:hover){#feed :is(.feedRows,.homeChairs,.feedObjects):has(a:hover)>a:not(:hover){opacity:.5}#feed a{transition:opacity .3s}}
+@media(max-width:760px){
+#feed .feature,.feedEvents{grid-template-columns:minmax(0,1fr);gap:24px}
+#feed .heroPic{height:clamp(185px,54vw,330px)}.featureCopy h1{margin:10px 0;text-wrap:balance;font-size:clamp(20px,5.65vw,26px)}.featureCopy p{font-size:13px;margin-bottom:18px}
+#storySteps button{font-size:12px;padding:9px 0}.feedHead{margin-bottom:22px;gap:12px}.feedHead h2{font-size:16px}.feedEvents img{height:210px}
+.homeChairs,.feedObjects{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}.homeChairs a,.feedObjects a{flex:none;width:43%;scroll-snap-align:start;font-size:12px}
+.feedRows a{padding:14px 0}.feedRows small{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#feed .heroPic img{animation:none}}
+#feed .pairing{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:end}#feed .pairing img{height:min(34vw,480px);object-fit:cover;margin-bottom:14px}#feed .pairing a:last-child img{object-fit:contain;object-position:left bottom}.feedHead>a{white-space:nowrap}
 </style></head><body>
-<header><a href="./">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
+<header><a onclick="if(location.hash==='#home')scrollTo(0,0)" href="#home">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
-<p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div id="searchArea" hidden><div class="queryLine"><input type="search" id="archiveQuery" aria-label="아카이브 전체 검색" placeholder="Title, designer, place…" autocomplete="off"><button id="resetQuery">Reset</button></div><div id="scopes"></div><div id="searchMsg" role="status"></div><div id="hits"></div></div><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
+<p id="status" role="status">건축 기록을 불러오는 중…</p><div id="feed" hidden></div><main></main><div id="searchArea" hidden><div class="queryLine"><input type="search" id="archiveQuery" aria-label="아카이브 전체 검색" placeholder="Title, designer, place…" autocomplete="off"><button id="resetQuery">Reset</button></div><div id="scopes"></div><div id="searchMsg" role="status"></div><div id="hits"></div></div><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
 <script>
 const cats={A:'Architecture',E:'Exhibitions'},q=s=>document.querySelector(s),grid=q('main'),modes=['Photo','Plan','Section','Drawing','Detail','Model'],indexed={"3801416276": "Plan", "3127955809": "Plan", "3164940090": "Plan", "1012738142": "Plan", "98634391": "Plan", "2247730446": "Plan", "1909700179": "Plan", "3926293086": "Plan", "2286317403": "Plan", "2513667139": "Plan", "4248428633": "Plan", "542475495": "Plan", "1704955529": "Plan", "3660336266": "Plan", "3467734136": "Plan", "2992682331": "Plan", "297561087": "Plan", "2412061127": "Plan", "860745744": "Plan", "2746595553": "Plan", "1282378746": "Plan", "2713493931": "Plan", "2001560444": "Plan", "1757495355": "Section", "730630799": "Section", "2677198668": "Section", "3898676451": "Section", "2454239651": "Section", "3631758505": "Section", "1078661969": "Section", "94203989": "Section", "140009529": "Section", "2211134363": "Section", "1502245947": "Section", "1555679964": "Section", "992120453": "Section", "810342958": "Section", "2070122668": "Section", "1634669440": "Section", "936668240": "Section", "2260529863": "Model", "4177310475": "Model", "1365051446": "Model"};
@@ -215,7 +246,7 @@ async function readBooks(){
  if(bookLoading)return;bookFail=false;bookLoading=true;
  try{const api=await import('./firestore.js');ingestBooks(await api.readCollection('e'));if(isBooks())bookView()}
  catch(e){bookFail=true;if(isBooks()){q('#status').textContent='기록을 불러오지 못했습니다. ';q('#status').hidden=false;const retry=document.createElement('button');retry.textContent='다시 시도';retry.onclick=readBooks;q('#status').append(retry)}}
- finally{bookLoading=false;searchResults()}
+ finally{bookLoading=false;searchResults();feedRecords()}
 }
 const num=n=>String(n+1).padStart(2,'0');
 function coverOf(b){
@@ -439,8 +470,72 @@ function searchPage(){
 queryBox.oninput=()=>{returnY=0;searchResults()};
 q('#resetQuery').onclick=()=>{queryBox.value='';scope='All';searchResults();queryBox.focus()};
 
+const home=q('#feed'),atHome=()=>location.hash==='#home';
+const tension=[
+ ['Architecture','Olympiastadion München','munich.webp','#architecture/entry-a-b8167f01-bed6-4957-bceb-266fc337a036','뮌헨의 지붕은 가느다란 케이블을 서로 당겨 넓은 그늘을 만든다. 같은 힘이 의자와 조명에서는 어떻게 보일까?'],
+ ['Furniture','Barcelona Chair','T250Ljoint.webp','#barcelona','쿠션 아래 가죽 띠가 가로대 사이에 팽팽히 걸려 있다. 지붕을 받치던 선이 여기서는 몸을 받치는 면이 된다.'],
+ ['Objects','Anglepoise 90','joint.webp','#objects/joint','스프링의 양 끝을 따라가 보자. 팔의 각도가 달라질 때마다 스프링이 늘어나고 줄며 균형을 잡는다.']
+];
+let storyAt=0;
+function featureAt(i){
+ storyAt=i;
+ const [cat,name,img,url,copy]=tension[i];
+ q('#storyVisual').innerHTML='<a href="'+url+'" class="heroPic"><img src="'+img+'" alt="'+name+'"></a>';
+ q('#storyName').textContent=name+'\u00a0↗';q('#storyName').href=url;q('#storyNote').textContent=copy;
+ q('#storySteps').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+}
+function feedBlock(title,hash,body,extra=''){
+ return '<div class="feedBlock"><div class="feedHead"><h2>'+title+'</h2>'+extra+'<a href="#'+hash+'">View all ↗</a></div>'+body+'</div>'
+}
+function feedRecords(){
+ if(!atHome())return;
+ if(!events){if(bookFail){q('#eventHome').innerHTML='<button>자료 다시 불러오기 ↗</button>';q('#eventHome button').onclick=readBooks}return}
+ const eventRows=kind=>events.filter(x=>x.kind===kind).slice(0,5);
+ for(const kind of ['exhibitions','talks']){
+ const items=eventRows(kind),target=q(kind==='talks'?'#talkHome':'#eventHome');target.replaceChildren();
+ if(!items.length)continue;
+ const panel=kind==='exhibitions';
+ if(panel){const a=document.createElement('a');target.append(a)}
+ const select=x=>{if(panel){const a=target.firstChild;a.href=x.href;a.replaceChildren(coverOf(x))}};
+ select(items[0]);const links=document.createElement('div');links.className='feedRows';
+ for(const x of items){const a=document.createElement('a');a.href=x.href;a.innerHTML='<span>'+escaped(x.title)+'</span><small>'+escaped(panel?x.author:x.info)+'</small>';a.onpointerenter=e=>{if(e.pointerType==='mouse')select(x)};a.onfocus=()=>select(x);links.append(a)}
+ target.append(links)
+ }
+ const shelf=q('#homeShelf'),label=q('#feedBookLabel');shelf.replaceChildren();
+ const show=(b,i)=>{Array.from(shelf.children).forEach((v,j)=>v.setAttribute('aria-expanded',String(i===j)));label.href=b.href;label.textContent=b.title+'　↗　'+b.author};
+ libraryRows.forEach((b,i)=>{
+ const v=document.createElement('button');v.className='volume';v.setAttribute('aria-label',b.title);
+ v.style.setProperty('--paper',palette[b.n]);v.style.setProperty('--ink',[2,3,6,14,15].includes(b.n)?'#fff':'#242424');v.style.setProperty('--high',String(.8+(b.n*7%11)*.018));v.style.setProperty('--ratio','.72');
+ v.innerHTML='<span class="binding"><b>'+escaped(b.title)+'</b><i>'+num(i)+'</i></span>';const img=coverOf(b);img.className='jacket';img.loading='lazy';img.onload=()=>v.style.setProperty('--ratio',String(Math.min(1.5,img.naturalWidth/img.naturalHeight)));v.append(img);shelf.append(v);
+ let timer;v.onpointerenter=e=>{if(e.pointerType==='mouse')timer=setTimeout(()=>show(b,i),110)};v.onpointerleave=()=>clearTimeout(timer);v.onclick=()=>{if(v.getAttribute('aria-expanded')==='true')location.hash=b.href;else show(b,i)}
+ });
+ if(libraryRows.length)show(libraryRows[0],0)
+}
+function homeView(){
+ document.title='Oman Archive — John Jo';
+ for(const el of [grid,reader,bookArea,searchArea,q('nav'),q('#status')])el.hidden=true;
+ home.hidden=false;
+ if(home.childElementCount)return;
+ const feature='<div class="feature"><div id="storyVisual"></div><div class="featureCopy"><small>Selected　/　01　　In tension</small><h1><a id="storyName"></a></h1><p id="storyNote"></p><div id="storySteps"></div></div></div>';
+ home.innerHTML=feature+
+ feedBlock('Architecture','','<div class="pairing"><a href="#architecture/entry-a-c60b73c8-47f4-4352-ba54-989e88173ff6"><img loading="lazy" src="masp.webp" alt="">MASP ↗</a><a href="#sendai"><img loading="lazy" src="sendai.webp" alt="">Sendai Mediatheque ↗</a></div>','<a href="#map">Map ↗</a>')+
+ feedBlock('Furniture','furniture','<div class="chairs homeChairs"></div>','<small>Scale　/　mm</small>')+
+ feedBlock('Exhibitions','exhibitions','<div class="feedEvents" id="eventHome">Loading…</div>')+
+ feedBlock('Books','books','<div class="shelf" id="homeShelf"></div><a id="feedBookLabel"></a>','<small>책등 디자인 시안</small>')+
+ feedBlock('Objects','objects','<div class="objectGrid feedObjects"></div>')+
+ feedBlock('Talks','talks','<div id="talkHome"></div>')+
+ '<div class="foot"><a href="#map">Architecture map ↗</a><button>Back to top ↑</button></div>';
+ q('#feed .foot button').onclick=()=>scrollTo(0,0);
+ tension.forEach(([cat],i)=>{const b=document.createElement('button');b.innerHTML='<span>'+num(i)+'　'+cat+'</span><span>→</span>';b.onclick=()=>featureAt(i);b.onpointerenter=e=>{if(e.pointerType==='mouse'&&storyAt!==i)featureAt(i)};q('#storySteps').append(b)});featureAt(storyAt);
+ for(const [key,title,,, ,H,,top,bottom,x,h] of chairs){
+ const u=100*H/((bottom-top)*1300),a=document.createElement('a');a.href=chairLink(key);a.innerHTML='<figure class="scaled"><img loading="lazy" alt="" src="photos-'+key+'.webp" style="height:'+h*u+'%;left:'+(50-x*u)+'%;bottom:'+(-(h-bottom)*u)+'%"></figure>'+escaped(title)+'<small>H '+H+'</small>';q('.homeChairs').append(a)
+ }
+ objects.forEach(o=>{const a=document.createElement('a');a.href='#objects/'+o.key;a.innerHTML='<figure><img loading="lazy" src="'+o.src+'" alt="">'+(o.key==='sam'?'<img loading="lazy" class="altView" src="sampei-05.webp" alt="">':'')+'</figure>'+o.title+'<small>'+o.type+'</small>';q('.feedObjects').append(a)});
+ if(!libraryRows)readBooks();else feedRecords()
+}
+
 function siteNav(){
- const key=searching()?'search':objectPath()?'objects':isSeat()?'furniture':isBooks()?location.hash.split('/')[0].slice(1):location.hash==='#map'?'map':'';
+ const key=atHome()?'home':searching()?'search':objectPath()?'objects':isSeat()?'furniture':isBooks()?location.hash.split('/')[0].slice(1):location.hash==='#map'?'map':'';
  for(const a of document.querySelectorAll('header [data-page]')){if(a.dataset.page===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 
@@ -453,6 +548,9 @@ function showProject(){
  if(fromMap)draw();
 
  if(zoom.open)zoom.close();
+ const wasHome=!home.hidden;home.hidden=!atHome();
+ if(atHome()){homeView();return}
+ if(wasHome&&rows.length&&!searching()&&!isSeat()&&!isBooks()&&!objectPath())draw();
  if(!searchArea.hidden&&!searching()&&rows.length&&!isSeat()&&!isBooks()&&!objectPath())draw();searchArea.hidden=!searching();if(searching()){searchPage();return}
  q('header').classList.toggle('booksHead',isBooks());if(isBooks()){bookView();return}
  bookArea.hidden=true;bookArea.replaceChildren();q('aside').hidden=false;
@@ -585,8 +683,8 @@ function enlarge(slides,i){
 addEventListener('hashchange',showProject)
 
 async function start(){
- archFail=false;busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>({...recordItem('a',id,row),xy:coordsOf(row.coords)}));if(!searching()&&!isSeat()&&!isBooks()&&!objectPath()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
- catch(e){archFail=true;if(!searching()&&!isSeat()&&!isBooks()&&!objectPath())q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}finally{busy=false;searchResults()}
+ archFail=false;busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>({...recordItem('a',id,row),xy:coordsOf(row.coords)}));if(!atHome()&&!searching()&&!isSeat()&&!isBooks()&&!objectPath()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
+ catch(e){archFail=true;if(!atHome()&&!searching()&&!isSeat()&&!isBooks()&&!objectPath())q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}finally{busy=false;searchResults()}
 }
-if(searching())showProject();else if(isSeat()||isBooks()||objectPath())showProject();else start();
+if(atHome()||searching())showProject();else if(isSeat()||isBooks()||objectPath())showProject();else start();
 </script></body></html>

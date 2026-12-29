@@ -88,6 +88,7 @@ header .global{display:flex;gap:clamp(16px,2.2vw,38px);align-items:center}header
 .objectGrid footer{font-size:13px;color:#777;margin-top:4px}.altView{opacity:0;transition:opacity .35s ease;background:white}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.objectGrid a:hover .altView{opacity:1}}
 @media(max-width:1000px){header,header.booksHead{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;height:auto;padding:18px 0}header .global{flex-wrap:wrap;gap:12px 18px}header .global a{font-size:12px}.objectGrid figure small{top:5px;left:6px;font-size:9px}}
+.building h1{overflow-wrap:anywhere;max-width:28ch;text-wrap:balance}.buildingEnd{display:flex;justify-content:space-between;border-top:1px solid #eee;padding-top:24px;gap:28px}.buildingEnd a:last-child{text-align:right}.chapter .facts>div{min-width:0;overflow-wrap:anywhere}.chapter .ref{max-width:100%;overflow-wrap:anywhere}.chapter .strip+.ref{margin-top:32px}.chapter .strip .caption{max-width:min(540px,82vw)}
 </style></head><body>
 <header><a href="./">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
@@ -108,6 +109,7 @@ function layout(){
  const max=innerWidth<=600?2:innerWidth<=900?3:6,min=innerWidth<=600?1:2;
  cols=Math.max(min,Math.min(cols,max));grid.style.setProperty('--cols',cols);grid.dataset.n=cols;q('aside button').disabled=cols===min;q('aside button:last-child').disabled=cols===max
 }
+function archLink(d){return d.key===sendai?'#sendai':'#architecture/'+d.key}
 function draw(){
  grid.className='';q('#label').textContent='Architecture';
  grid.replaceChildren();q('section').replaceChildren();
@@ -116,7 +118,7 @@ function draw(){
  for(const d of rows){
  const sources=pick(d,mode);if(!sources.length)continue;
  const a=document.createElement('a'),r=d.supplement;
- a.href=d.key===sendai&&r?'#sendai':'./#Archive/Architecture/'+d.key;
+ a.href=archLink(d);
  a.innerHTML='<figure><img loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure><article></article><footer></footer>';
  a.querySelector('article').textContent=r?.title||d.title;a.querySelector('footer').textContent=r?.credit||d.author;
  const img=a.querySelector('img');img.alt=(r?.title||d.title)+' · '+mode;img.onerror=()=>{if(sources.length)img.src=sources.shift();else img.parentElement.textContent='원문 보기 ↗'};img.src=sources.shift();grid.append(a)
@@ -304,7 +306,7 @@ async function atlasView(){
  menu.append(note);
  let map,current,items=rows.filter(d=>d.xy);
  const title=d=>d.supplement?.title||d.title,by=d=>d.supplement?.credit||d.author;
- const href=d=>d.key===sendai&&d.supplement?'#sendai':'./#Archive/Architecture/'+d.key;
+ const href=archLink;
  function mark(){for(const el of area.querySelectorAll('[data-pin]'))el.classList.toggle('on',el.dataset.pin.split(' ').includes(current?.key))}
  function select(d){
  if(current===d)return;current=d;mark();card.hidden=!d;card.replaceChildren();if(!d)return;
@@ -414,7 +416,7 @@ function showProject(){
  const obj=objectPath()&&objects.find(o=>location.hash==='#objects/'+o.key);
  if(objectPath()&&!obj){objectList();return}
  if(q('#label').textContent==='Objects'&&!objectPath()&&rows.length&&!isSeat())draw();
- const furniture=currentChair(),d=rows.find(v=>v.key===sendai),active=!!obj||!!furniture||location.hash==='#sendai'&&!!d?.supplement;
+ const furniture=currentChair(),d=rows.find(v=>archLink(v)===location.hash),active=!!obj||!!furniture||!!d;
  if(zoom.open)zoom.close();
  reader.hidden=!active;grid.hidden=q('nav').hidden=active;
  q('#status').hidden=true;
@@ -422,7 +424,7 @@ function showProject(){
  if(!obj&&!furniture&&!rows.length){grid.replaceChildren();q('section').replaceChildren();q('#label').textContent='Architecture';q('#count').textContent='';q('#status').hidden=false;if(!busy){q('#status').textContent='건축 기록을 불러오는 중…';start()}return}
  if(!isSeat()&&grid.classList.contains('chairs'))draw();
  if(location.hash==='#map'){atlasView();return}
- document.title=(furniture?furniture[1]:active?'Sendai Mediatheque':'Architecture')+' · Oman Archive';
+ document.title=(furniture?furniture[1]:d?(d.supplement?.title||d.title):'Architecture')+' · Oman Archive';
  if(!active){reader.replaceChildren();return}
  
  function block(label){
@@ -500,18 +502,30 @@ function showProject(){
  }
  scrollTo(0,0);return
  }
- const r=d.supplement;
- reader.innerHTML='<div class="intro"><div><h1>Sendai<br>Mediatheque</h1><div class="muted">'+escaped(r.credit)+'<br>Sendai, Japan　2001</div></div><div class="jump"><a href="#">← Archive</a></div>';
+ const r=d.supplement||{title:d.title,credit:d.author,media:[],sources:[],related:[]};
+ const [place,...date]=d.info.split(/\s+\/\s+/),year=date.join(' / ');
+ const idx=rows.indexOf(d),next=rows[(idx+1)%rows.length];
+ const name=d.key===sendai?'Sendai<br>Mediatheque':escaped(r.title);
+ reader.innerHTML='<div class="intro building"><div><h1>'+name+'</h1><div class="muted">'+escaped(r.credit)+'<br>'+escaped(d.info)+'</div></div></div><div class="jump"><a href="#">← Archive</a></div>';
+ const para=(el,str)=>{if(str){const p=document.createElement('p');p.textContent=str;el.append(p)}};
+ const link=(el,url,name)=>{const a=document.createElement('a');a.setAttribute('href',url);a.target='_blank';a.rel='noopener noreferrer';a.className='ref';a.textContent=name+' ↗';el.append(a)};
  for(const [label,type] of [['Photographs','사진'],['Drawings','도면'],['Details','디테일']]){
- const slides=d.photos.filter(p=>originalSection(p)===label).map(p=>({src:p.src,caption:p.caption})).concat(r.media.filter(m=>m.type===type).map(m=>({src:m.url,caption:m.name,page:m.page})));
- if(!slides.length)continue;
- const el=gallery(label,slides);
- if(label==='Drawings')el.insertAdjacentHTML('beforeend','<p class="caption">운영기관의 층별 안내도와 건립 당시 설계 자료를 구분해 수록했습니다.　<a href="'+escaped(r.sources[2])+'">Original plans ↗</a></p>')
+ const slides=d.photos.filter(p=>originalSection(p)===label).map(p=>({src:p.src,caption:p.caption})).concat(r.media.filter(m=>m.type===type).map(m=>({src:m.url,caption:m.name,page:m.page||m.url})));
+ const docs=(r.documents||[]).filter(x=>(x.kind==='study'?'Details':'Drawings')===label);
+ if(!slides.length&&!docs.length&&!(label==='Details'&&r.memo))continue;
+ const el=slides.length?gallery(label,slides):block(label);
+ if(label==='Details'){para(el,r.memo);if(r.pending)para(el,'추가 확인 항목　'+r.pending)}
+ for(const doc of docs){link(el,doc.url,doc.title);para(el,doc.desc)}
  }
- if(d.note||r.memo){let n=block('Notes');let p=document.createElement('p');p.textContent=d.note||r.memo;n.append(p)}
- block('Info').innerHTML+='<div class="facts"><div>Architect<br><span>'+escaped(r.credit)+'</span></div><div>Location<br><span>Sendai, Japan</span></div><div>Year<br><span>2001</span></div><div>Programme<br><span>Library, Gallery, Media Centre</span></div></div>';
- block('References').innerHTML+=r.sources.map((u,i)=>'<a class="ref" href="'+escaped(u)+'">'+['Architecture','Floor guide','Design archive'][i]+' ↗</a>').join('');
- const related=block('Related');for(const x of r.related){const match=rows.find(y=>x.href.endsWith('/'+y.key));related.insertAdjacentHTML('beforeend','<a class="recommend" href="./'+escaped(x.href)+'">'+(match?.photos.length?'<img loading="lazy" alt="" src="'+escaped(match.photos[0].src)+'">':'')+escaped(x.title)+' ↗</a>')}
+ if(d.note||r.review){const notes=block('Notes');para(notes,d.note);if(r.review)para(notes,'조사 메모　'+r.review)}
+ const facts=[['Architect',r.credit],['Location',place],['Year',year],['Programme',r.kind]].filter(x=>x[1]);
+ const info=block('Info');info.insertAdjacentHTML('beforeend','<div class="facts">'+facts.map(([k,v])=>'<div>'+k+'<br><span>'+escaped(v)+'</span></div>').join('')+'</div>');
+ if(d.title!==r.title||d.author!==r.credit)para(info,'기존 표기　'+[d.title,d.author].filter(Boolean).join(' · '));
+ const urls=[...new Set([...r.sources,d.source,r.study].filter(Boolean))];
+ if(urls.length){const refs=block('References');urls.forEach((u,i)=>link(refs,u,u===r.study?'Related study':u===d.source?'Original source':num(i)+'　'+new URL(u).hostname.replace(/^www\./,'')))}
+ const matches=r.related.map(x=>rows.find(v=>x.href.endsWith('/'+v.key))).filter(Boolean);
+ if(matches.length){const el=block('Related');el.insertAdjacentHTML('beforeend','<div class="stages">'+matches.map(v=>'<a class="recommend" href="'+archLink(v)+'">'+(v.photos.length?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+escaped(v.photos[0].src)+'">':'')+escaped(v.supplement?.title||v.title)+' ↗<br><small>'+escaped(v.supplement?.credit||v.author)+'</small></a>').join('')+'</div>')}
+ reader.insertAdjacentHTML('beforeend','<div class="buildingEnd"><a href="#map">Map ↗</a><a href="'+archLink(next)+'">Next　'+escaped(next.supplement?.title||next.title)+' →</a></div>');
  scrollTo(0,0)
 }
 function enlarge(slides,i){

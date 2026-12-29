@@ -1,1 +1,33 @@
-{}
+{
+  "#architecture/entry-a-0ad8dabd-7af7-4301-93a4-196c706147f6": {
+    "images": [],
+    "sections": {
+      "Photographs": {
+        "items": {},
+        "order": [
+          "ip2yh9-1f1rio1-1",
+          "tg8bre-1x848uq-1",
+          "8j0ftw-11t1suy-1",
+          "bfk6jm-ulzohc-1",
+          "1letl8f-ghs29-1",
+          "1b9c22j-1lv6yr9-1",
+          "14k1oub-1jnpn9-1",
+          "1pb84pi-1cv2jam-1",
+          "vysmz0-jssqta-1",
+          "15h50xd-i91cdz-1",
+          "t636j7-1au6jzn-1",
+          "l55wk0-1pnz3y6-1"
+        ]
+      }
+    }
+  },
+  "#objects/lamp": {
+    "images": [
+      {
+        "src": "oman-f11db7aa-7036-4be9-a267-959002ab1f48.webp",
+        "caption": "",
+        "section": "Details"
+      }
+    ]
+  }
+}

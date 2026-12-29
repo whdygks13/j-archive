@@ -9,8 +9,19 @@ module.exports=async function(req,res){
  try{
  const auth=req.headers.authorization||'';
  if(!auth.startsWith('Bearer '))return fail(401,'로그인이 필요해.');
- const jwt=JSON.parse(Buffer.from(auth.split('.')[1]||'','base64url').toString());
+ const parts=auth.slice(7).split('.');
+ if(parts.length!==3||parts.some(p=>!/^[-A-Za-z0-9_]+$/.test(p)))return fail(401,'다시 로그인해 줘.');
+ const header=JSON.parse(Buffer.from(parts[0],'base64url').toString());
+ if(header.alg!=='RS256'||typeof header.kid!=='string')return fail(401,'인증 실패');
+ const response=await fetch('https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com',{redirect:'error'});
+ if(!response.ok)return fail(503,'인증서 조회 실패');
+ const certs=await response.json();
+ if(!Object.hasOwn(certs,header.kid)||!require('node:crypto').verify('RSA-SHA256',Buffer.from(parts[0]+'.'+parts[1]),certs[header.kid],Buffer.from(parts[2],'base64url')))return fail(401,'인증 실패');
+ const jwt=JSON.parse(Buffer.from(parts[1],'base64url').toString()),now=Math.floor(Date.now()/1000);
+ if(!Number.isInteger(jwt.exp)||jwt.exp<=now||!Number.isInteger(jwt.iat)||jwt.iat>now||!Number.isInteger(jwt.auth_time)||jwt.auth_time>now||typeof jwt.sub!=='string')return fail(401,'다시 로그인해 줘.');
  if(jwt.aud!=='j-archive-450f8'||jwt.iss!=='https://securetoken.google.com/j-archive-450f8'||jwt.firebase?.sign_in_provider!=='google.com'||!jwt.email_verified||!/^[-\w]{10,128}$/.test(jwt.sub))return fail(403,'Google 계정을 확인해 줘.');
+ // Require the archive owner's verified Google identity independently of Firestore document existence.
+ if(jwt.email_verified!==true||typeof jwt.email!=='string'||require('node:crypto').createHash('sha256').update(jwt.email.toLowerCase()).digest('hex')!=='eb6abfbaa7f230a731b24329cc9e6d77aebc655751300c17b552bcf4909f73b6')return fail(403,'아카이브 소유자 계정만 게시할 수 있어.');
  // Firestore validates the signed Firebase ID token and enforces the owner-only rule.
  stage='Firestore 권한 확인';const check=id=>fetch('https://firestore.googleapis.com/v1/projects/j-archive-450f8/databases/(default)/documents/_oman_access/'+id,{headers:{Authorization:auth},redirect:'error'});
  const [locked,owner]=await Promise.all([check('locked'),check(jwt.sub)]);
@@ -21,6 +32,11 @@ module.exports=async function(req,res){
  const paths=new Set();
  for(const [k,v] of Object.entries(edits)){
  if(!/^#[a-z0-9_/-]+$/i.test(k)||!Array.isArray(v.images)||v.note!=null&&typeof v.note!=='string')return fail(400,'기록 형식 오류');
+ if(v.info!==undefined&&(!v.info||typeof v.info!=='object'||Array.isArray(v.info)||Object.entries(v.info).some(([name,value])=>!['title','credit','place','year','structure','materials'].includes(name)||typeof value!=='string'||value.length>450||(name==='title'&&!value.trim()))))return fail(400,'기본 정보를 확인해 줘.');
+ if(v.refs!==undefined&&(!Array.isArray(v.refs)||v.refs.some(pair=>{
+ if(!Array.isArray(pair)||pair.length!==2||pair.some(x=>typeof x!=='string'||!x.trim()))return true;
+ try{const u=new URL(pair[1]);return !['http:','https:'].includes(u.protocol)||!!u.username||!!u.password}catch{return true}
+ })))return fail(400,'참고 링크를 확인해 줘.');
  for(const p of v.images){if(!valid(p.src)||typeof p.caption!=='string')return fail(400,'사진 형식 오류');paths.add(p.src)}
  }
  for(const f of files){

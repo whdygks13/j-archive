@@ -524,7 +524,7 @@ queryBox.oninput=()=>{returnY=0;searchResults()};
 q('#resetQuery').onclick=()=>{queryBox.value='';scope='All';searchResults();queryBox.focus()};
 
 const home=q('#feed'),atHome=()=>location.hash==='#home';
-const localPhotos=new Map();let edits={},baseline;
+const localPhotos=new Map();let edits={},baseline,featuredBase;
 function custom(key=location.hash){
  return edits[key==='#sendai'?'#architecture/'+sendai:key]||{images:[]}
 }
@@ -540,9 +540,9 @@ function curate(){
  <label><input type="checkbox" id="swap"> 기존 첫 사진 교체 (첫 번째 새 사진 사용)</label>
  <textarea id="memo" rows="3" placeholder="한글 감상 · 비워두면 기존 글 유지"></textarea>
  <p>새 사진은 상세 페이지 Photographs 앞에 표시돼. 공개 가능한 자료만 넣어줘. 원본은 유지돼.</p>
- <button id="out">게시 파일 저장 ↓</button>　<a target="_blank" rel="noopener" href="https://github.com/whdygks13/j-archive/upload/main">GitHub 업로드 ↗</a>
- <p id="msg" role="status"></p>
- <p>빈 폴더를 선택하고 그 안의 파일 전부를 GitHub에 올려 main에 Commit changes. 배포된 뒤 다른 기기에서 새로고침해.</p>`;
+ <button id="signin" disabled>Google 로그인</button> <button id="out" disabled>Save & Publish ↗</button>
+ <p id="msg" role="status">로그인 준비 중…</p>
+ <details><summary>예비 저장</summary><button id="backup">파일로 내보내기</button></details> <p>저장하면 사진과 글이 공개 저장소에 기록되고 자동 배포돼. 한 번에 사진 합계 약 2.5 MB까지 권장해.</p>`;
  box.id='curate';home.prepend(box);
  const el=id=>box.querySelector('#'+id), work=el('work'), stack=el('stack'), msg=t=>el('msg').textContent=t;
  const blobs=localPhotos;let dirty=false,working=false;
@@ -579,7 +579,7 @@ function curate(){
  el('files').onchange=e=>{add(Array.from(e.target.files));e.target.value=''};
  el('drop').ondragover=e=>e.preventDefault();el('drop').ondrop=e=>{e.preventDefault();add(Array.from(e.dataTransfer.files))};
  window.addEventListener('beforeunload',e=>{if(dirty||working){e.preventDefault();e.returnValue=''}});
- el('out').onclick=async()=>{
+ el('backup').onclick=async()=>{
  if(working)return;working=true;box.inert=true;
  try{
  if(!window.showDirectoryPicker)throw Error('데스크톱 Chrome 또는 Edge에서 열어줘.');
@@ -593,6 +593,40 @@ function curate(){
  dirty=false;msg('저장 완료 · 아직 비공개야. 파일 '+(blobs.size+2)+'개를 GitHub에 함께 올려줘.')
  }catch(e){msg(e.message)}finally{working=false;box.inert=false}
  }
+let user;
+ (async()=>{
+ await import('./firestore.js');
+ const a=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js');
+ const auth=a.getAuth();await a.setPersistence(auth,a.inMemoryPersistence);
+ const login=el('signin');login.disabled=false;msg('소유자 계정으로 로그인해.');
+ login.onclick=async()=>{
+ login.disabled=true;
+ try{
+ if(user){await a.signOut(auth);user=null;login.textContent='Google 로그인';el('out').disabled=true;msg('로그아웃 완료');return}
+ const result=await a.signInWithPopup(auth,new a.GoogleAuthProvider());
+ user=result.user;login.textContent='Sign out';el('out').disabled=false;msg('로그인 완료 · 저장할 때 소유자 권한을 확인해.')
+ }catch(e){msg('로그인 실패 · '+e.code)}finally{login.disabled=false}
+ }
+ })().catch(()=>msg('로그인 연결 실패. 새로고침해 줘.'));
+ el('out').onclick=async()=>{
+ if(working||!user)return;working=true;box.inert=true;msg('저장 중…');
+ try{
+ const files=[];
+ for(const [name,{blob,sent}] of blobs){if(sent)continue;
+ const url=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)});
+ files.push({name,data:url.split(',')[1]})
+ }
+ const names=tension.map(x=>x[1]);
+ const body=JSON.stringify({base:baseline,featured:featuredBase,edits,names,files});
+ if(new Blob([body]).size>4100000||files.length>30)throw Error('사진이 많아. 일부를 빼고 나눠 저장해 줘.');
+ const r=await fetch('/api/publish',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await user.getIdToken()},body});
+ const result=await r.json();
+ if(!r.ok||!result.ok)throw Error(result.error||'저장 실패');
+ baseline=JSON.stringify(edits,null,2);featuredBase=names.join('\n')+'\n';dirty=false;
+ for(const p of blobs.values())p.sent=true;
+ msg(result.sha?'저장 완료 · 자동 배포 중 ('+result.sha.slice(0,7)+')':'변경 사항이 없어.')
+ }catch(e){msg(e.message)}finally{working=false;box.inert=false}
+ }
 }
 const picks=[
  Object.entries(architectureResearch).map(([id,v])=>['Architecture',v.title||v.original,'','#architecture/entry-a-'+id,v.credit||v.originalCredit,id]),
@@ -604,11 +638,11 @@ const tension=['Reliance Controls Factory','Barcelona Chair','SAMPEI'].map((t,i)
 async function loadPicks(){
  try{
  const res=await fetch('./featured.txt',{cache:'no-cache'});
- if(res.ok){const names=(await res.text()).split(/\r?\n/);tension.forEach((x,i)=>tension[i]=pickFor(i,names[i])||x)}
+ if(res.ok){const names=(featuredBase=await res.text()).split(/\r?\n/);tension.forEach((x,i)=>tension[i]=pickFor(i,names[i])||x)}
  }catch{}
  featureAt(storyAt);
  if(new URLSearchParams(location.search).has('curate')){
- if(baseline)curate();else home.prepend('편집 자료를 불러올 수 없어. 새로고침해 줘.');return
+ if(baseline&&featuredBase)curate();else home.prepend('편집 자료를 불러올 수 없어. 새로고침해 줘.');return
  }
  if(!new URLSearchParams(location.search).has('edit'))return;
  const box=document.createElement('section');box.style.cssText='padding:18px 0;border-bottom:1px solid #ddd;margin-bottom:30px';

@@ -89,10 +89,12 @@ header .global{display:flex;gap:clamp(16px,2.2vw,38px);align-items:center}header
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.objectGrid a:hover .altView{opacity:1}}
 @media(max-width:1000px){header,header.booksHead{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;height:auto;padding:18px 0}header .global{flex-wrap:wrap;gap:12px 18px}header .global a{font-size:12px}.objectGrid figure small{top:5px;left:6px;font-size:9px}}
 .building h1{overflow-wrap:anywhere;max-width:28ch;text-wrap:balance}.buildingEnd{display:flex;justify-content:space-between;border-top:1px solid #eee;padding-top:24px;gap:28px}.buildingEnd a:last-child{text-align:right}.chapter .facts>div{min-width:0;overflow-wrap:anywhere}.chapter .ref{max-width:100%;overflow-wrap:anywhere}.chapter .strip+.ref{margin-top:32px}.chapter .strip .caption{max-width:min(540px,82vw)}
+#searchArea{max-width:1200px;margin:55px auto}.queryLine{display:flex;gap:18px;border-bottom:1px solid #aaa}#archiveQuery{flex:1;width:0;border:0;font:inherit;font-size:clamp(22px,3vw,40px);padding:14px 0;background:white;color:inherit;outline-offset:4px}#scopes{display:flex;flex-wrap:wrap;gap:8px 25px;margin:20px 0 36px}#scopes button{color:#747474;font-size:13px}#scopes button[aria-pressed=true]{color:#222}#hits a{display:grid;grid-template-columns:90px 1fr auto;align-items:center;gap:28px;padding:16px 0;border-bottom:1px solid #eee}#hits img{height:74px}#hits small{display:block;margin-top:5px}#hits a:hover{color:#686868;text-decoration:none}#hits a:hover div{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:760px){#searchArea{margin:28px auto}#hits a{grid-template-columns:52px 1fr auto;gap:10px}#hits img{height:58px}#hits small{font-size:11px}#scopes{gap:6px 14px}}
 </style></head><body>
-<header><a href="./">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a></div></header>
+<header><a href="./">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
-<p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
+<p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div id="searchArea" hidden><div class="queryLine"><input type="search" id="archiveQuery" aria-label="아카이브 전체 검색" placeholder="Title, designer, place…" autocomplete="off"><button id="resetQuery">Reset</button></div><div id="scopes"></div><div id="searchMsg" role="status"></div><div id="hits"></div></div><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
 <script>
 const cats={A:'Architecture',E:'Exhibitions'},q=s=>document.querySelector(s),grid=q('main'),modes=['Photo','Plan','Section','Drawing','Detail','Model'],indexed={"3801416276": "Plan", "3127955809": "Plan", "3164940090": "Plan", "1012738142": "Plan", "98634391": "Plan", "2247730446": "Plan", "1909700179": "Plan", "3926293086": "Plan", "2286317403": "Plan", "2513667139": "Plan", "4248428633": "Plan", "542475495": "Plan", "1704955529": "Plan", "3660336266": "Plan", "3467734136": "Plan", "2992682331": "Plan", "297561087": "Plan", "2412061127": "Plan", "860745744": "Plan", "2746595553": "Plan", "1282378746": "Plan", "2713493931": "Plan", "2001560444": "Plan", "1757495355": "Section", "730630799": "Section", "2677198668": "Section", "3898676451": "Section", "2454239651": "Section", "3631758505": "Section", "1078661969": "Section", "94203989": "Section", "140009529": "Section", "2211134363": "Section", "1502245947": "Section", "1555679964": "Section", "992120453": "Section", "810342958": "Section", "2070122668": "Section", "1634669440": "Section", "936668240": "Section", "2260529863": "Model", "4177310475": "Model", "1365051446": "Model"};
@@ -210,10 +212,10 @@ function ingestBooks(data){
  });libraryRows=collect(bookIds);events=collect(Object.keys(eventKeys));
 }
 async function readBooks(){
- if(bookLoading)return;bookLoading=true;
+ if(bookLoading)return;bookFail=false;bookLoading=true;
  try{const api=await import('./firestore.js');ingestBooks(await api.readCollection('e'));if(isBooks())bookView()}
- catch(e){if(isBooks()){q('#status').textContent='기록을 불러오지 못했습니다. ';q('#status').hidden=false;const retry=document.createElement('button');retry.textContent='다시 시도';retry.onclick=readBooks;q('#status').append(retry)}}
- finally{bookLoading=false}
+ catch(e){bookFail=true;if(isBooks()){q('#status').textContent='기록을 불러오지 못했습니다. ';q('#status').hidden=false;const retry=document.createElement('button');retry.textContent='다시 시도';retry.onclick=readBooks;q('#status').append(retry)}}
+ finally{bookLoading=false;searchResults()}
 }
 const num=n=>String(n+1).padStart(2,'0');
 function coverOf(b){
@@ -394,8 +396,51 @@ function objectList(){
  grid.append(a)
  });layout()
 }
+const searchArea=q('#searchArea'),queryBox=q('#archiveQuery'),searching=()=>location.hash==='#search';
+let scope='All',archFail=false,bookFail=false,returnY=0;
+const aliases=[
+ '안도다다오|다다오안도|안도타다오|tadaoando|andotadao','도요이토|이토도요|이토토요|토요이토|toyoito','렌초피아노|렌조피아노|renzopiano|rpbw','리처드로저스|richardrogers|rshp','노먼포스터|노만포스터|normanfoster|fosterpartners','푸하하하프렌즈|fhhhfriends|fhhh','더블유지엔비|wgnb|백종환','이시가미준야|준야이시가미|junyaishigami','크리스티안케레즈|christiankerez','프라이오토|freiotto','반시게루|시게루반|shigeruban','렘콜하스|렘쿨하스|remkoolhaas','알바알토|알바르알토|alvaraalto','리나보바르디|linabobardi','아르네야콥센|아르네야콥슨|arnejacobsen','마르셀브로이어|marcelbreuer','미스반데어로에|미스반데로에|miesvanderrohe','리트벨트|rietveld','바르셀로나체어|barcelonachair','바실리체어|wassilychair','에그체어|eggchair','스완체어|swanchair','삼페이|sampei','앵글포이즈|anglepoise','센다이미디어테크|sendaimediatheque','존포슨|johnpawson','구마겐고|켄고쿠마|kengokuma','론뮤익|ronmueck','폴케홀름|poulkjærholm','구조|structure','접합|joint'
+].map(x=>x.split('|'));
+const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]/gu,'');
+function searchEntries(){
+ const result=[];
+ function put(cat,title,by,link,img,more){
+ const primary=norm(title+' '+by),body=norm(more.join(' '));
+ const names=aliases.filter(a=>a.some(t=>primary.includes(t))).flat();
+ result.push({cat,title,by,link,img,primary,all:primary+' '+names.join(' ')+' '+body})
+ }
+ for(const d of rows){const r=d.supplement||{};put('Architecture',r.title||d.title,r.credit||d.author,archLink(d),d.photos[0]?.src,[d.info,d.title,d.author,r.kind,r.theme,r.memo,d.note])}
+ for(const [key,t,by] of chairs){const m=chairInfo[key];put('Furniture',t,by,chairLink(key),'photos-'+key+'.webp',[m.id,m.brand,m.reading,m.note,...m.stages.flat()])}
+ for(const d of [...(events||[]),...(libraryRows||[])])put(d.kind[0].toUpperCase()+d.kind.slice(1),d.title,d.author,d.href,d.cover,[d.info,d.note])
+ for(const d of objects)put('Objects',d.title,d.by,'#objects/'+d.key,d.src,[d.type,d.note,...d.process.flat()])
+ return result
+}
+function searchResults(){
+ if(!searching())return;
+ const words=queryBox.value.trim().split(/\s+/).map(norm).filter(Boolean);
+ const found=searchEntries().filter(d=>words.every(w=>d.all.includes(w))).sort((a,b)=>Number(b.primary.includes(words.join('')))-Number(a.primary.includes(words.join(''))));
+ const filters=q('#scopes'),list=q('#hits');filters.replaceChildren();list.replaceChildren();
+ for(const name of ['All','Architecture','Furniture','Exhibitions','Talks','Books','Objects']){
+ const b=document.createElement('button');b.textContent=name+' '+found.filter(x=>name==='All'||x.cat===name).length;b.setAttribute('aria-pressed',String(name===scope));b.onclick=()=>{scope=name;searchResults();q('#scopes [aria-pressed=true]').focus({preventScroll:true})};filters.append(b)
+ }
+ for(const x of found.filter(d=>scope==='All'||scope===d.cat)){
+ const a=document.createElement('a');a.href=x.link;a.onclick=()=>{returnY=window.scrollY||0};
+ a.innerHTML='<span>'+(x.img?'<img loading="lazy" referrerpolicy="no-referrer" src="'+escaped(x.img)+'" alt="">':'')+'</span><div>'+escaped(x.title)+'<small>'+escaped(x.by)+'</small></div><small>'+x.cat+' ↗</small>';list.append(a)
+ }
+ const msg=q('#searchMsg');msg.textContent=busy||bookLoading?'기록을 불러오는 중…':!list.childElementCount?'검색 결과가 없습니다. 다른 검색어나 분류를 선택해 주세요.':'';
+ if(archFail||bookFail){const retry=document.createElement('button');retry.textContent='일부 기록을 불러오지 못했습니다. 다시 시도';retry.onclick=()=>{if(archFail&&!busy)start();if(bookFail&&!bookLoading)readBooks()};msg.replaceChildren(retry)}
+}
+function searchPage(){
+ grid.hidden=reader.hidden=bookArea.hidden=q('nav').hidden=q('#status').hidden=true;
+ document.title='Search · Oman Archive';
+ if(!rows.length&&!busy)start();if(!libraryRows&&!bookLoading)readBooks();
+ searchResults();if(returnY)scrollTo(0,returnY);else queryBox.focus({preventScroll:true});returnY=0
+}
+queryBox.oninput=()=>{returnY=0;searchResults()};
+q('#resetQuery').onclick=()=>{queryBox.value='';scope='All';searchResults();queryBox.focus()};
+
 function siteNav(){
- const key=objectPath()?'objects':isSeat()?'furniture':isBooks()?location.hash.split('/')[0].slice(1):location.hash==='#map'?'map':'';
+ const key=searching()?'search':objectPath()?'objects':isSeat()?'furniture':isBooks()?location.hash.split('/')[0].slice(1):location.hash==='#map'?'map':'';
  for(const a of document.querySelectorAll('header [data-page]')){if(a.dataset.page===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 
@@ -408,6 +453,7 @@ function showProject(){
  if(fromMap)draw();
 
  if(zoom.open)zoom.close();
+ if(!searchArea.hidden&&!searching()&&rows.length&&!isSeat()&&!isBooks()&&!objectPath())draw();searchArea.hidden=!searching();if(searching()){searchPage();return}
  q('header').classList.toggle('booksHead',isBooks());if(isBooks()){bookView();return}
  bookArea.hidden=true;bookArea.replaceChildren();q('aside').hidden=false;
  if(grid.classList.contains('covers')||grid.classList.contains('bookIndex'))grid.className='chairs';
@@ -539,8 +585,8 @@ function enlarge(slides,i){
 addEventListener('hashchange',showProject)
 
 async function start(){
- busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>({...recordItem('a',id,row),xy:coordsOf(row.coords)}));if(!isSeat()&&!isBooks()&&!objectPath()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
- catch(e){if(!isSeat()&&!isBooks()&&!objectPath())q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}finally{busy=false}
+ archFail=false;busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>({...recordItem('a',id,row),xy:coordsOf(row.coords)}));if(!searching()&&!isSeat()&&!isBooks()&&!objectPath()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
+ catch(e){archFail=true;if(!searching()&&!isSeat()&&!isBooks()&&!objectPath())q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}finally{busy=false;searchResults()}
 }
-if(isSeat()||isBooks()||objectPath())showProject();else start();
+if(searching())showProject();else if(isSeat()||isBooks()||objectPath())showProject();else start();
 </script></body></html>

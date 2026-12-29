@@ -549,7 +549,7 @@ function curate(){
  const all=picks.flat();all.forEach(x=>work.add(new Option(x[0]+' / '+x[1],x[3])));
  const entry=()=>edits[work.value]??={images:[]};
  function paint(){
- const v=entry();el('memo').value=v.note||'';el('swap').checked=!!v.replace;
+ const v=edits[work.value]||{images:[]};el('memo').value=v.note||'';el('swap').checked=!!v.replace;
  stack.replaceChildren();
  v.images.forEach((p,i)=>{
  const div=document.createElement('div');div.className='line';const im=new Image();im.src=blobs.get(p.src)?.url||p.src;div.append(im);
@@ -609,7 +609,7 @@ let user;
  }
  })().catch(()=>msg('로그인 연결 실패. 새로고침해 줘.'));
  el('out').onclick=async()=>{
- if(working||!user)return;working=true;box.inert=true;msg('저장 중…');
+ if(working||!user)return;if(!dirty){msg('변경 사항이 없어.');return}working=true;box.inert=true;msg('저장 중…');
  try{
  const files=[];
  for(const [name,{blob,sent}] of blobs){if(sent)continue;

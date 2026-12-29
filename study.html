@@ -53,10 +53,26 @@ main.bookIndex{display:block}.bookIndex>a{display:grid;grid-template-columns:48p
 @media(prefers-reduced-motion:reduce){.volume,.binding,.jacket{transition:none}}
 .volume.noCover[aria-expanded=true] .binding{opacity:1;transform:none}.noCover:empty:after{content:"Cover unavailable"}.exGrid figure{position:relative;aspect-ratio:1.12}.exGrid figure small{position:absolute;bottom:0;right:0;padding:4px 7px;background:white}.evBy,.exGrid footer{font-size:13px;color:#828282;margin-top:5px}.exGrid article{text-transform:none}.exGrid footer{line-height:1.6}#library .intro h1{word-break:keep-all;overflow-wrap:anywhere}#library .jump a:nth-child(2){margin-right:0}
 @media(max-width:720px){header.booksHead,header{flex-wrap:wrap;gap:10px;height:auto;padding:18px 0}header.booksHead a:first-child span{display:none}header.booksHead a:last-child{display:block}header.booksHead a:first-child{width:100%}.exGrid footer,.evBy{font-size:11px}}
+#atlas{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,23%);gap:28px;height:clamp(455px,calc(100dvh - 225px),940px);margin-top:-12px}
+#geo{position:relative;isolation:isolate;background:#f5f5f4;min-width:0;overflow:hidden}
+#baseMap{position:absolute;inset:0;filter:grayscale(1)}
+#dots{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#dots button{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);color:white;font:12px "IBM Plex Sans",sans-serif;background:#282828;border-radius:50%;padding:0;width:27px;height:27px;border:1px solid white;box-shadow:0 0 0 1px #0001}
+#dots button.single{width:15px;height:15px}#dots button:before{position:absolute;content:'';inset:-7px;border-radius:50%}
+#dots button:hover,#dots button.on{background:white;color:#222;border:2px solid #222;z-index:2}
+#mapList{overflow:auto;scrollbar-width:thin;padding-right:6px}
+#mapList button{display:block;text-align:left;width:100%;font-size:13px;padding:14px 0;border-top:1px solid #eee;word-break:keep-all}
+#mapList small,#mapCard small{display:block;font-size:12px;margin-top:4px}#mapList button.on{color:#111;text-decoration:underline}
+#mapCard{position:absolute;bottom:14px;left:14px;display:flex;align-items:center;gap:14px;padding:12px;background:#fff;max-width:min(355px,90%);font-size:13px;box-shadow:0 2px 16px #0001;z-index:4}
+#mapCard img{width:88px;height:85px;object-fit:contain}#mapCard button{align-self:flex-start;padding:2px 6px}
+#mapSearch{font:inherit;width:min(25vw,270px);border:none;border-bottom:1px solid #ccc;border-radius:0;padding:6px 0;background:white}
+#mapMsg{position:absolute;top:42%;width:100%;text-align:center;font-size:13px;color:#666;pointer-events:none}
+#geo .maplibregl-ctrl button{padding:0}
+@media(max-width:750px){#atlas{height:auto;grid-template-columns:100%;gap:16px}#geo{height:53dvh;min-height:310px}#mapList{max-height:44dvh}#mapSearch{width:39vw}#mapCard{bottom:35px;left:9px;gap:8px}#mapCard img{width:60px;height:65px}#dots button.single{width:19px;height:19px}}
 </style></head><body>
 <header><a href="./">Oman Archive<span>John Jo</span></a><a class="fLink" href="#furniture">Furniture</a><a href="#exhibitions">Exhibitions</a><a class="bLink" href="#books">Books</a><a href="./#Archive/Architecture">All architecture ↗</a></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
-<p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
+<p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
 <script>
 const cats={A:'Architecture',E:'Exhibitions'},q=s=>document.querySelector(s),grid=q('main'),modes=['Photo','Plan','Section','Drawing','Detail','Model'],indexed={"3801416276": "Plan", "3127955809": "Plan", "3164940090": "Plan", "1012738142": "Plan", "98634391": "Plan", "2247730446": "Plan", "1909700179": "Plan", "3926293086": "Plan", "2286317403": "Plan", "2513667139": "Plan", "4248428633": "Plan", "542475495": "Plan", "1704955529": "Plan", "3660336266": "Plan", "3467734136": "Plan", "2992682331": "Plan", "297561087": "Plan", "2412061127": "Plan", "860745744": "Plan", "2746595553": "Plan", "1282378746": "Plan", "2713493931": "Plan", "2001560444": "Plan", "1757495355": "Section", "730630799": "Section", "2677198668": "Section", "3898676451": "Section", "2454239651": "Section", "3631758505": "Section", "1078661969": "Section", "94203989": "Section", "140009529": "Section", "2211134363": "Section", "1502245947": "Section", "1555679964": "Section", "992120453": "Section", "810342958": "Section", "2070122668": "Section", "1634669440": "Section", "936668240": "Section", "2260529863": "Model", "4177310475": "Model", "1365051446": "Model"};
@@ -77,6 +93,7 @@ function draw(){
  grid.className='';q('#label').textContent='Architecture';
  grid.replaceChildren();q('section').replaceChildren();
  for(const m of modes){const b=document.createElement('button');b.textContent=m;b.setAttribute('aria-pressed',String(m===mode));b.onclick=()=>{mode=m;draw();scrollTo(0,0)};q('section').append(b)}
+ q('section').insertAdjacentHTML('beforeend','<a href="#map">Map</a>');
  for(const d of rows){
  const sources=pick(d,mode);if(!sources.length)continue;
  const a=document.createElement('a'),r=d.supplement;
@@ -231,7 +248,92 @@ function bookView(){
  q('#pager button').onclick=()=>select(selectedBook-1,true);q('#pager button:last-child').onclick=()=>select(selectedBook+1,true);select(selectedBook,true)
 }
 
+let liveMap,atlasRun=0,libPromise;
+function coordsOf(raw){
+ if(typeof raw!=='string'||!raw.includes(','))return null;
+ const parts=raw.split(',').map(v=>v.trim());if(parts.length!==2||!parts.every(Boolean))return null;
+ const [y,x]=parts.map(Number);return Math.abs(x)<=180&&Math.abs(y)<=85?[x,y]:null
+}
+function mapLib(){
+ if(!libPromise)libPromise=new Promise((ok,fail)=>{
+ const url='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.';
+ const css=document.createElement('link');css.rel='stylesheet';css.href=url+'css';document.head.append(css);
+ const script=document.createElement('script');script.onload=()=>ok(window.maplibregl);script.onerror=fail;script.src=url+'js';document.head.append(script)
+ });return libPromise
+}
+function clusters(records,map){
+ const groups=[];
+ for(const d of records){
+ const {x,y}=map.project(d.xy);
+ const g=groups.find(a=>Math.hypot(a.x-x,a.y-y)<36);
+ if(g)g.items.push(d);else groups.push({x,y,items:[d]})
+ }
+ return groups
+}
+async function atlasView(){
+ const run=atlasRun;document.title='Map · Oman Archive';grid.hidden=true;reader.hidden=true;q('nav').hidden=false;q('aside').hidden=true;
+ q('#label').textContent='Architecture';q('section').innerHTML='<a href="#">← Grid</a><button id="world">Reset</button><input id="mapSearch" type="search" aria-label="건축물, 설계자, 위치 검색" placeholder="Search map">';
+ const area=q('#atlas');area.hidden=false;
+ area.innerHTML='<div id="geo"><div id="baseMap"></div><div id="dots"></div><div id="mapMsg">Loading map…</div><div id="mapCard" hidden></div></div><div id="mapList"></div>';
+ const list=q('#mapList'),dots=q('#dots'),card=q('#mapCard'),msg=q('#mapMsg'),input=q('#mapSearch');
+ let map,current,items=rows.filter(d=>d.xy);
+ const title=d=>d.supplement?.title||d.title,by=d=>d.supplement?.credit||d.author;
+ const href=d=>d.key===sendai&&d.supplement?'#sendai':'./#Archive/Architecture/'+d.key;
+ function mark(){for(const el of area.querySelectorAll('[data-pin]'))el.classList.toggle('on',el.dataset.pin.split(' ').includes(current?.key))}
+ function select(d){
+ if(current===d)return;current=d;mark();card.hidden=!d;card.replaceChildren();if(!d)return;
+ const src=d.photos[0]?.src;
+ card.innerHTML=(src?'<img alt="" referrerpolicy="no-referrer" src="'+escaped(src)+'">':'')+'<a href="'+escaped(href(d))+'">'+escaped(title(d))+' ↗<small>'+escaped(by(d))+'</small><small>'+escaped(d.info)+'</small></a><button aria-label="닫기">×</button>';
+ card.querySelector('button').onclick=()=>select(null)
+ }
+ function fit(group){
+ if(!map||!group.length)return;
+ if(group.length===1){map.easeTo({center:group[0].xy,zoom:15,duration:450});return}
+ const pts=group.map(d=>d.xy),edge=fn=>[0,1].map(j=>fn(...pts.map(p=>p[j])));
+ map.fitBounds([edge(Math.min),edge(Math.max)],{padding:44,maxZoom:18,duration:400})
+ }
+ function paint(){
+ if(!map||run!==atlasRun)return;
+ dots.replaceChildren();
+ for(const {x,y,items:group} of clusters(items,map)){
+ if(x<0||y<0||x>dots.clientWidth||y>dots.clientHeight)continue;
+ const b=document.createElement('button'),d=group[0],one=group.length===1;
+ b.dataset.pin=group.map(v=>v.key).join(' ');b.style.left=x+'px';b.style.top=y+'px';
+ b.className=one?'single':'';b.textContent=one?'':group.length;b.setAttribute('aria-label',one?title(d):group.length+'개 건축물 확대');
+ if(one){b.onpointerenter=e=>{if(e.pointerType==='mouse')select(d)};b.onfocus=()=>select(d);b.onclick=e=>{if(e.pointerType==='mouse')location.href=href(d);else select(d)}}else b.onclick=()=>{select(null);fit(group)};
+ dots.append(b)
+ }
+ mark()
+ }
+ function renderList(){
+ select(null);const term=input.value.trim().toLowerCase();
+ items=rows.filter(d=>d.xy&&[title(d),by(d),d.title,d.author,d.info].join(' ').toLowerCase().includes(term));
+ q('#count').textContent=items.length+' / '+rows.length;list.replaceChildren();
+ if(!items.length)list.textContent='검색 결과가 없습니다.';
+ for(const d of items){
+ const b=document.createElement('button');b.dataset.pin=d.key;b.innerHTML=escaped(title(d))+'<small>'+escaped(d.info||by(d))+'</small>';
+ b.onpointerenter=e=>{if(e.pointerType==='mouse')select(d)};b.onfocus=()=>select(d);b.onclick=()=>{select(d);fit([d])};list.append(b)
+ }
+ paint();fit(items)
+ }
+ input.oninput=renderList;q('#world').onclick=()=>{input.value='';renderList()};renderList();
+ try{
+ const [lib,style]=await Promise.all([mapLib(),fetch('https://tiles.openfreemap.org/styles/positron').then(r=>r.json())]);if(run!==atlasRun)return;
+ style.layers=style.layers.filter(l=>!/^highway-shield|^highway-name-(minor|path)|^airport$|^waterway_line_label/.test(l.id));
+ liveMap=map=new lib.Map({container:'baseMap',style,center:[25,25],zoom:1,minZoom:0,maxZoom:19,renderWorldCopies:false,dragRotate:false,pitchWithRotate:false});
+ map.addControl(new lib.NavigationControl({showCompass:false}),'top-right');
+ map.on('click',()=>select(null));map.on('movestart',()=>dots.replaceChildren());map.on('moveend',paint);map.on('resize',paint);map.on('load',()=>{msg.hidden=true;paint()});
+ map.on('error',()=>{if(!map.isStyleLoaded())msg.textContent='지도 연결을 확인해 주세요.'});fit(items);paint()
+ }catch{msg.textContent='지도를 불러오지 못했습니다. 목록에서 작품을 선택해 주세요.'}
+}
+
 function showProject(){
+ atlasRun++;
+ if(liveMap){liveMap.remove();liveMap=null}
+ const fromMap=!q('#atlas').hidden;
+ q('#atlas').hidden=true;q('#atlas').replaceChildren();
+ if(fromMap)draw();
+
  if(zoom.open)zoom.close();
  q('header').classList.toggle('booksHead',isBooks());if(isBooks()){bookView();return}
  bookArea.hidden=true;bookArea.replaceChildren();q('aside').hidden=false;
@@ -247,6 +349,7 @@ function showProject(){
  if(location.hash==='#furniture'){reader.replaceChildren();document.title='Furniture · Oman Archive';furnitureIndex();return}
  if(!furniture&&!rows.length){grid.replaceChildren();q('section').replaceChildren();q('#label').textContent='Architecture';q('#count').textContent='';q('#status').hidden=false;if(!busy){q('#status').textContent='건축 기록을 불러오는 중…';start()}return}
  if(!isSeat()&&grid.classList.contains('chairs'))draw();
+ if(location.hash==='#map'){atlasView();return}
  document.title=(furniture?furniture[1]:active?'Sendai Mediatheque':'Architecture')+' · Oman Archive';
  if(!active){reader.replaceChildren();return}
  
@@ -333,7 +436,7 @@ function enlarge(slides,i){
 addEventListener('hashchange',showProject)
 
 async function start(){
- busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>recordItem('a',id,row));if(!isSeat()&&!isBooks()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
+ busy=true;try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>({...recordItem('a',id,row),xy:coordsOf(row.coords)}));if(!isSeat()&&!isBooks()){draw();showProject();q('#status').hidden=!!rows.length;if(!rows.length)q('#status').textContent='공개된 기록이 없어.'}}
  catch(e){if(!isSeat()&&!isBooks())q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}finally{busy=false}
 }
 if(isSeat()||isBooks())showProject();else start();

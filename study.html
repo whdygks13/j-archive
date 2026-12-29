@@ -528,18 +528,38 @@ const localPhotos=new Map();let edits={},baseline,featuredBase;
 function custom(key=location.hash){
  return edits[key==='#sendai'?'#architecture/'+sendai:key]||{images:[]}
 }
-function mergePhotos(arr,v=custom()){
- if(v.images.length)arr.splice(0,v.replace?1:0,...v.images.map(p=>({...p,src:localPhotos.get(p.src)?.url||p.src})))
+function sourceItems(slides){
+ const counts=new Map();
+ return slides.map(p=>{
+ let a=5381,b=17;for(const c of p.src){a=Math.imul(a,33)^c.charCodeAt(0);b=Math.imul(b,31)+c.charCodeAt(0)|0}
+ const key=(a>>>0).toString(36)+'-'+(b>>>0).toString(36);
+ counts.set(key,(counts.get(key)||0)+1);
+ return {...p,id:key+'-'+counts.get(key)}
+ })
 }
+function displayItems(v,label,original){
+ const all=sourceItems(original),config=v.sections?.[label]||{},byId=new Map(all.map(p=>[p.id,p]));
+ for(const p of v.images.filter(p=>(p.section||'Photographs')===label)){
+ byId.set(p.src,{...p,id:p.src,src:localPhotos.get(p.src)?.url||p.src,added:true})
+ }
+ const ids=new Set([...(config.order||[]),...byId.keys()]);
+ return [...ids].filter(id=>byId.has(id)).map(id=>{
+ const p=byId.get(id),edit=config.items?.[id]||{};
+ const replacement=v.images.find(x=>x.src===edit.replacement);
+ return {...p,hidden:!!edit.hidden,caption:edit.caption??p.caption,comment:edit.comment||'',...(replacement?{src:localPhotos.get(replacement.src)?.url||replacement.src,page:null,replaced:true}:{})}
+ })
+}
+function detailNote(v,def){return v.personal??(v.note||def)}
 function curate(){
  const box=document.createElement('div');
  box.innerHTML=`<style>#curate{margin:30px auto 80px;max-width:800px;font:14px/1.7 system-ui}#curate :is(select,textarea,input,button){font:inherit;background:white;border:1px solid #ddd;padding:8px;color:#222;max-width:100%}#curate button{cursor:pointer}#curate textarea{display:block;width:100%;box-sizing:border-box;margin:14px 0}#curate #drop{padding:30px 12px;border:1px dashed #999;text-align:center;margin:18px 0}#curate img{width:100px;height:85px;object-fit:contain;vertical-align:middle}#curate .line{padding:10px 0;border-bottom:1px solid #ddd;display:flex;align-items:center;flex-wrap:wrap;gap:6px}#curate #out{background:#222;color:white}#curate a{text-decoration:underline}</style>
- <h2>Edit works</h2><select id="work"></select> <button id="feat">Set as Featured</button>
+ <h2>Edit works</h2><style>#curate fieldset{border:0;padding:0;margin:24px 0;min-width:0}#curate .line img{width:clamp(90px,17vw,180px);height:125px}#curate .line button{padding:4px 8px}#curate #work{max-width:100%}#curate #target{border:0;color:#a43e26}#curate small{color:#777}</style><select id="work"></select> <button id="feat">Set as Featured</button>
+ <p><a id="preview" target="_blank" rel="noopener">현재 공개 페이지 ↗</a>　<button id="retry">다시 불러오기</button></p>
+ <fieldset id="parts" disabled><select id="part" aria-label="편집 섹션"></select>　<small id="total"></small>　<button id="target"></button>
  <div id="drop" tabindex="0">사진 복사 후 Ctrl + V / ⌘ V　또는 파일을 끌어다 놓기<br><input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp"></div>
  <div id="stack"></div>
- <label><input type="checkbox" id="swap"> 기존 첫 사진 교체 (첫 번째 새 사진 사용)</label>
- <textarea id="memo" rows="3" placeholder="한글 감상 · 비워두면 기존 글 유지"></textarea>
- <p>새 사진은 상세 페이지 Photographs 앞에 표시돼. 공개 가능한 자료만 넣어줘. 원본은 유지돼.</p>
+ <h3>Notes</h3><textarea id="memo" rows="4" aria-label="프로젝트 감상"></textarea><button id="resetNote">원문 복원</button></fieldset>
+ <p>교체를 누른 뒤 Ctrl+V로 한 장을 붙여넣어. 숨긴 원본은 다시 표시할 수 있어. 도면에는 실제 자료만 사용해 줘.</p>
  <button id="signin" disabled>Google 로그인</button> <button id="out" disabled>Save & Publish ↗</button>
  <p id="msg" role="status">로그인 준비 중…</p>
  <details><summary>예비 저장</summary><button id="backup">파일로 내보내기</button></details> <p>저장하면 사진과 글이 공개 저장소에 기록되고 자동 배포돼. 한 번에 사진 합계 약 2.5 MB까지 권장해.</p>`;
@@ -548,32 +568,99 @@ function curate(){
  const blobs=localPhotos;let dirty=false,working=false;
  const all=picks.flat();all.forEach(x=>work.add(new Option(x[0]+' / '+x[1],x[3])));
  const entry=()=>edits[work.value]??={images:[]};
+ const section=el('part'), target=el('target');
+ let source={},defaultNote='',pending=null,seq=0,ready=false;
+ const label=()=>section.value;
+ const rule=()=>((entry().sections??={})[label()]??={items:{}});
+ const current=()=>displayItems(edits[work.value]||{images:[]},label(),source[label()]||[]);
+ function changed(){dirty=true;msg(all[work.selectedIndex][1]+' · 게시 전 변경 사항 있음')}
+ function selectReplacement(p){
+ pending=p?.id||null;
+ target.textContent=p?'교체 대상 · '+(p.caption||'선택한 이미지')+'　× 취소':'＋ '+label()+'에 추가';
+ }
  function paint(){
- const v=edits[work.value]||{images:[]};el('memo').value=v.note||'';el('swap').checked=!!v.replace;
- stack.replaceChildren();
- v.images.forEach((p,i)=>{
- const div=document.createElement('div');div.className='line';const im=new Image();im.src=blobs.get(p.src)?.url||p.src;div.append(im);
- const input=document.createElement('input');input.placeholder='캡션 · 출처';input.value=p.caption;input.oninput=()=>{dirty=true;p.caption=input.value};div.append(input);
- for(const [t,j] of [['↑',i-1],['↓',i+1],['삭제',-1]]){
- const b=document.createElement('button');b.textContent=t;b.disabled=t!=='삭제'&&(j<0||j>=v.images.length);
- b.onclick=()=>{if(working)return;dirty=true;v.images.splice(i,1);if(j>=0)v.images.splice(j,0,p);else if(blobs.has(p.src)){URL.revokeObjectURL(blobs.get(p.src).url);blobs.delete(p.src)}paint()};div.append(b)
- }stack.append(div)
+ stack.replaceChildren();selectReplacement(null);
+ const list=current();
+ el('total').textContent=list.filter(p=>!p.hidden).length+' / '+list.length;
+ if(!list.length)stack.textContent='이 섹션에 등록된 이미지가 없어.';
+ list.forEach((p,i)=>{
+ const row=document.createElement('div');row.className='line';
+ const im=new Image();im.src=p.src;im.alt='이미지 '+(i+1);im.referrerPolicy='no-referrer';im.loading='lazy';im.style.cursor='zoom-in';
+ im.onclick=()=>enlarge(list,i);row.append(im);
+ const col=document.createElement('div');col.style.cssText='flex:1;min-width:180px';
+ const status=document.createElement('small');status.textContent=String(i+1).padStart(2,'0')+'　'+(p.hidden?'숨김':p.replaced?'교체됨':p.added?'추가됨':'원본');col.append(status);
+ const edit=()=>rule().items[p.id]??={};
+ for(const [key,txt] of [['caption','캡션 · 출처'],['comment','사진별 한글 감상']]){
+ const input=document.createElement('input');input.style.cssText='display:block;width:100%;box-sizing:border-box;margin:4px 0';input.placeholder=txt;input.value=p[key]||'';input.setAttribute('aria-label',(i+1)+' '+txt);
+ input.oninput=()=>{edit()[key]=input.value;changed()};col.append(input)
+ }
+ row.append(col);const ctrl=document.createElement('div');ctrl.style.cssText='display:flex;gap:4px;flex-wrap:wrap';
+ function action(t,fn,disabled=false){
+ const b=document.createElement('button');b.textContent=t;b.disabled=disabled;b.onclick=()=>{if(working)return;fn()};ctrl.append(b)
+ }
+ for(const [t,j] of [['↑',i-1],['↓',i+1]])action(t,()=>{const ids=list.map(x=>x.id);ids.splice(i,1);ids.splice(j,0,p.id);rule().order=ids;changed();paint()},j<0||j>=list.length);
+ action('교체',()=>{selectReplacement(p);el('drop').scrollIntoView({block:'center'});el('drop').focus({preventScroll:true})},p.hidden);
+ action(p.hidden?'다시 표시':'숨김',()=>{edit().hidden=!p.hidden;changed();paint()});
+ if(label()==='Photographs'&&(p.added||p.replaced)){
+ const src=ruleRef();
+ function ruleRef(){return edits[work.value]?.sections?.[label()]?.items?.[p.id]?.replacement||p.id}
+ action(edits[work.value]?.cover===src?'표지 해제':'메인 표지',()=>{const v=entry();v.cover=v.cover===src?'':src;changed();paint()})
+ }
+ action('초기화',()=>{removeUpload(edit().replacement);delete rule().items[p.id];changed();paint()});
+ if(p.added)action('삭제',()=>{removeUpload(edit().replacement);removeUpload(p.id);delete rule().items[p.id];changed();paint()});
+ row.append(ctrl);stack.append(row)
  })
  }
- work.onchange=paint;paint();
- el('memo').oninput=e=>{entry().note=e.target.value;dirty=true};
- el('swap').onchange=e=>{entry().replace=e.target.checked;dirty=true};
- el('feat').onclick=()=>{const x=all[work.selectedIndex],i=picks.findIndex(a=>a.includes(x));tension[i]=x;featureAt(i);dirty=true;msg(x[1]+' 대표작 선택 · 게시 전')};
+ function removeUpload(id){
+ if(!id)return;
+ if(entry().cover===id)delete entry().cover;
+ entry().images=entry().images.filter(x=>x.src!==id);
+ if(blobs.has(id)){URL.revokeObjectURL(blobs.get(id).url);blobs.delete(id)}
+ }
+ async function loadWork(){
+ const n=++seq,x=all[work.selectedIndex],key=work.value;
+ ready=false;pending=null;source={};section.replaceChildren();stack.textContent='자료 불러오는 중…';el('parts').disabled=true;
+ el('preview').href='./study.html'+(key==='#architecture/'+sendai?'#sendai':key);
+ try{
+ let d=null;const obj=objects.find(o=>'#objects/'+o.key===key),f=chairs.find(c=>chairLink(c[0])===key);
+ if(!obj&&!f){
+ await import('./firestore.js');
+ const {getFirestore,getDoc,doc}=await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-lite.js');
+ const r=(await getDoc(doc(getFirestore(),'archive_a',x[5]))).data();
+ if(n!==seq)return;
+ if(!r||r.public===false||r.published===false||r.private===true||r.visibility==='private'||r.status==='draft')throw Error();
+ d=recordItem('a',x[5],r)
+ }
+ defaultNote=obj?obj.note:f?chairInfo[f[0]].note:d.note;
+ renderDetail(document.createElement('div'),obj,f,d,source);
+ const v=edits[key]||{images:[]};
+ el('memo').value=detailNote(v,defaultNote)||'';
+ for(const k of Object.keys(source))section.add(new Option(k,k));
+ el('parts').disabled=false;ready=true;paint()
+ }catch(e){stack.textContent='자료를 불러오지 못했어. 다시 불러오기를 눌러줘.';msg('불러오기 실패 · '+x[1])}
+ }
+ el('retry').onclick=loadWork;
+ target.onclick=()=>selectReplacement(null);
+ section.onchange=paint;
+ work.onchange=()=>{msg('편집 대상 · '+all[work.selectedIndex][1]);loadWork()};loadWork();
+ el('memo').oninput=e=>{entry().personal=e.target.value;changed()};
+ el('resetNote').onclick=()=>{delete entry().personal;delete entry().note;el('memo').value=defaultNote||'';changed()};
+  el('feat').onclick=()=>{const x=all[work.selectedIndex],i=picks.findIndex(a=>a.includes(x));tension[i]=x;featureAt(i);dirty=true;msg(x[1]+' 대표작 선택 · 게시 전')};
  async function add(files){
- if(working||!files.length)return;
+ if(!ready||working||!files.length)return;
+ if(pending&&files.length!==1){msg('교체할 사진 한 장만 선택해 줘.');return}
+ el('parts').disabled=true;el('retry').disabled=true;el('feat').disabled=true;
  working=true;work.disabled=true;msg('사진 변환 중…');
  try{for(const f of files){
  if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size>30000000)throw Error('30 MB 이하 JPG, PNG, WebP를 사용해 줘.');
  const im=await createImageBitmap(f),c=document.createElement('canvas'),scale=Math.min(1,2000/Math.max(im.width,im.height));
  c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close();
  const blob=await new Promise(r=>c.toBlob(r,'image/webp',.87));if(blob?.type!=='image/webp')throw Error('Chrome 또는 Edge에서 열어줘.');
- const src='oman-'+crypto.randomUUID()+'.webp';blobs.set(src,{blob,url:URL.createObjectURL(blob)});entry().images.push({src,caption:''});dirty=true
- }msg('사진 추가됨 · 게시 전')}catch(e){msg(e.message)}finally{working=false;work.disabled=false;paint()}
+ const src='oman-'+crypto.randomUUID()+'.webp';blobs.set(src,{blob,url:URL.createObjectURL(blob)});if(pending){
+ const edit=rule().items[pending]??={};removeUpload(edit.replacement);edit.replacement=src;
+ entry().images.push({src,caption:'',section:'replacement'})
+ }else{entry().images.push({src,caption:'',section:label()})}dirty=true
+ }msg('사진 추가됨 · 게시 전')}catch(e){msg(e.message)}finally{working=false;work.disabled=false;el('parts').disabled=false;el('retry').disabled=false;el('feat').disabled=false;paint()}
  }
  document.addEventListener('paste',e=>{if(home.hidden)return;const files=Array.from(e.clipboardData.files).filter(f=>f.type.startsWith('image/'));if(files.length){e.preventDefault();add(files)}});
  el('files').onchange=e=>{add(Array.from(e.target.files));e.target.value=''};
@@ -678,7 +765,7 @@ async function heroPhoto(item){
 let storyAt=0;
 function featureAt(i){
  storyAt=i;
- const [cat,name,base,url,copy]=tension[i];const v=custom(url),img=v.replace&&v.images.length?(localPhotos.get(v.images[0].src)?.url||v.images[0].src):base;
+ const [cat,name,base,url,copy]=tension[i];const v=custom(url),cover=v.cover&&v.images.find(x=>x.src===v.cover),img=cover?(localPhotos.get(cover.src)?.url||cover.src):base;
  const a=document.createElement('a');a.href=url;a.className='heroPic';
  if(img){const im=new Image();im.alt=name;im.referrerPolicy='no-referrer';im.src=img;a.append(im)}else if(i===0)heroPhoto(tension[i]);
  q('#storyVisual').replaceChildren(a);
@@ -772,11 +859,18 @@ function showProject(){
  document.title=(furniture?furniture[1]:d?(d.supplement?.title||d.title):'Architecture')+' · Oman Archive';
  if(!active){reader.replaceChildren();return}
  
+ renderDetail(reader,obj,furniture,d)
+}
+function renderDetail(reader,obj,furniture,d,capture){
+ const state=capture?{images:[]}:custom();
  function block(label){
  const el=document.createElement('div');el.className='chapter';el.innerHTML='<h2>'+label+'</h2>';reader.append(el);
  const b=document.createElement('button');b.textContent=label;b.onclick=()=>el.scrollIntoView({behavior:'smooth'});reader.querySelector('.jump').append(b);return el
  }
  function gallery(label,slides){
+ if(capture){capture[label]=slides;return document.createElement('div')}
+ slides=displayItems(state,label,slides).filter(p=>!p.hidden);
+ if(!slides.length)return block(label);
  const el=block(label);
  el.innerHTML+='<div class="strip"></div>';
  const strip=el.querySelector('.strip'),h=el.querySelector('h2');
@@ -789,7 +883,8 @@ function showProject(){
  const f=document.createElement('div');f.innerHTML='<button class="view"><img loading="lazy" referrerpolicy="no-referrer"></button><div class="caption">'+(i+1)+' / '+slides.length+'　'+escaped(p.caption||'')+(p.page?'　<a href="'+escaped(p.page)+'" target="_blank" rel="noopener">Source ↗</a>':'')+'</div>';
  const im=f.querySelector('img');im.alt=p.caption||label+' '+(i+1);im.onerror=()=>{im.hidden=true;f.querySelector('button').textContent='이미지를 불러올 수 없음';f.querySelector('button').disabled=true};im.src=p.src;
  const view=f.querySelector('button');
- if(p.src.endsWith('jointcovered.webp')){
+ if(p.comment){const c=document.createElement('p');c.style.cssText='color:#888;font-size:12px;white-space:pre-wrap';c.textContent=p.comment;f.append(c)}
+ if(p.src.endsWith('jointcovered.webp')&&slides[i+1]?.src===p.src.replace('jointcovered.webp','joint.webp')){
  const under=document.createElement('img');under.alt='';under.className='under';under.loading='lazy';under.onload=()=>view.classList.add('pair');under.src=slides[i+1].src;view.append(under);
  }
  view.onclick=()=>enlarge(slides,view.classList.contains('pair')&&view.matches(':hover')&&matchMedia('(hover:hover) and (pointer:fine)').matches?i+1:i);strip.append(f)
@@ -797,21 +892,22 @@ function showProject(){
  return el
  }
  if(obj){
- document.title=obj.title+' · Oman Archive';
+ if(!capture)document.title=obj.title+' · Oman Archive';
  const sam=obj.key==='sam',pic=(src,caption)=>({src,caption,page:obj.url});
  reader.innerHTML='<div class="intro"><div><h1>'+obj.title+'</h1><div class="muted">'+obj.by+'<br>'+obj.type+'</div></div></div><div class="jump"><a href="#objects">← Objects</a></div>';
  const photos=[pic(obj.src,obj.title+' · '+(sam?'Davide Groppi':'Wikimedia Commons'))];
  if(sam)photos.push(pic('sampei-05.webp','Table & base'),pic('sampei-03.webp','In situ'));
- mergePhotos(photos);const g=gallery('Photographs',photos),note=document.createElement('p');note.textContent=custom().note||'감상 초안　'+obj.note;g.append(note);
+ const g=gallery('Photographs',photos),note=document.createElement('p');note.textContent=detailNote(state,'감상 초안　'+obj.note);g.append(note);
  if(sam){
  const dr=gallery('Drawings',samDrawings.map(x=>({src:x.src,caption:'SAMPEI '+x.name+'　H ≈ '+x.height+' mm　/　Reach ≈ '+x.reach+' mm',page:samPdf})));
  dr.insertAdjacentHTML('beforeend','<p>제조사 도면의 높이와 상단 수평 치수. 화면에 표시되는 도면의 축척은 모델마다 다릅니다.</p>');
  }
- const section=sam?gallery('Details',[pic('sampei-02.webp','Stem & head'),pic('sampei-08.webp','Head & direction')]):block('Details');
+ if(!sam&&(capture||state.images.some(p=>p.section==='Drawings')))gallery('Drawings',[]);
+ const section=sam?gallery('Details',[pic('sampei-02.webp','Stem & head'),pic('sampei-08.webp','Head & direction')]):gallery('Details',[]);
  section.insertAdjacentHTML('beforeend','<div class="stages">'+obj.process.map(([title,note])=>'<div>'+title+'<p>'+note+'</p></div>').join('')+'</div>');
  const refs=block('References');for(const [label,url] of [[sam?'Davide Groppi · SAMPEI':'Photograph · Wikimedia Commons',obj.url],...obj.links])refs.insertAdjacentHTML('beforeend','<a class="ref" target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a>');
  const related=block('Related');related.insertAdjacentHTML('beforeend','<div class="stages">'+objects.filter(x=>x!==obj).map(x=>'<a class="recommend" href="#objects/'+x.key+'"><img loading="lazy" alt="" src="'+x.src+'">'+x.title+' ↗<br><small>'+x.type+'</small></a>').join('')+'</div>');
- scrollTo(0,0);return
+ if(!capture)scrollTo(0,0);return
  }
  if(furniture){
  const [key,title,designer,w,dep,H,seat,,,,,plan,joint,file]=furniture;
@@ -823,16 +919,18 @@ function showProject(){
  const photos=[photo('photos-'+key+'.webp',name)];
  if(bar)photos.push(photo('KNO_BAR_6043.jpg','프레임 교차부'),photo('KNO_BAR_3930.jpg','쿠션과 스트랩'));
  const text=(el,str)=>{const p=document.createElement('p');p.textContent=str;el.append(p)};
- mergePhotos(photos);text(gallery('Photographs',photos),custom().note||'감상 초안　'+m.note);
+ text(gallery('Photographs',photos),detailNote(state,'감상 초안　'+m.note));
  const dim=gallery('Dimensions',[photo(plan,name,m.doc)]);
  const metrics=[['Width',w],['Depth',dep],['Height',H],['Seat height',seat],...m.extra];
  dim.insertAdjacentHTML('beforeend','<div class="facts measures">'+metrics.map(([k,v])=>'<div>'+escaped(k)+'<br>'+escaped(v)+(/ t$/.test(v)?'':' mm')+'</div>').join('')+'</div>');
  text(dim,({egg:'깊이는 등받이 기울기에 따른 범위다.',swan:'기본형 3320 기준.',red:'Cassina 635 01 기준.'})[key]||'Knoll의 인치 표기를 밀리미터로 환산해 반올림했다.');
  if(file)text(gallery('Drawings',[model('axon','Axonometric'),model('explode','Exploded view')]),'Knoll '+file+' 모델의 축측도와 분해 렌더. 제품 치수는 제조사 도면을 기준으로 한다.');
+ if(!file&&(capture||state.images.some(p=>p.section==='Drawings')))gallery('Drawings',[]);
  const process=file?gallery('Assembly',[model('frame','01　Frame'),model('support',bar?'02　Leather straps':'02　Slings'),model('study',bar?'03　Cushions':'03　Wassily Chair')]):block('Construction');
  if(file)text(process,'모델의 부품을 나누어 지지 관계를 살펴본 순서다.');
  const stages=document.createElement('div');stages.className='stages';
  stages.innerHTML=m.stages.map(([k,v])=>'<div>'+escaped(k)+'<p>'+escaped(v)+'</p></div>').join('');process.append(stages);
+ if(capture||state.images.some(p=>p.section==='Details'))gallery('Details',[]);
  let analysis=process;
  if(file)analysis=gallery('Joint',[model('jointcovered',bar?'쿠션을 올린 상태':'팔걸이 띠를 씌운 상태'),model('joint',bar?'쿠션 아래 가로대와 가죽 띠':'띠 아래 강관'),model(bar?'cross':'detail',bar?'프레임 교차부':'팔걸이 곡선')]);
  else if(joint)analysis=gallery('Joint',[photo(joint,'Frame · 1stDibs',m.ref[1])]);
@@ -845,7 +943,7 @@ function showProject(){
  for(const [k,t] of same)related.insertAdjacentHTML('beforeend','<a class="recommend" href="'+chairLink(k)+'"><img alt="" loading="lazy" src="photos-'+k+'.webp">'+escaped(t)+' ↗<br><span class="muted">'+escaped(designer)+'</span></a>');
  if(m.more)related.insertAdjacentHTML('beforeend','<a class="recommend" href="'+escaped(m.more[2])+'">'+escaped(m.more[1])+' ↗<br><span class="muted">'+escaped(m.more[0])+'</span></a>')
  }
- scrollTo(0,0);return
+ if(!capture)scrollTo(0,0);return
  }
  const r=d.supplement||{title:d.title,credit:d.author,media:[],sources:[],related:[]};
  const [place,...date]=d.info.split(/\s+\/\s+/),year=date.join(' / ');
@@ -856,14 +954,16 @@ function showProject(){
  const link=(el,url,name)=>{const a=document.createElement('a');a.setAttribute('href',url);a.target='_blank';a.rel='noopener noreferrer';a.className='ref';a.textContent=name+' ↗';el.append(a)};
  for(const [label,type] of [['Photographs','사진'],['Drawings','도면'],['Details','디테일']]){
  const slides=d.photos.filter(p=>originalSection(p)===label).map(p=>({src:p.src,caption:p.caption})).concat(r.media.filter(m=>m.type===type).map(m=>({src:m.url,caption:m.name,page:m.page||m.url})));
- if(label==='Photographs')mergePhotos(slides,custom('#architecture/'+d.key));
+ if(capture){capture[label]=slides;continue}
+ const extra=state.images.some(p=>p.section===label);
  const docs=(r.documents||[]).filter(x=>(x.kind==='study'?'Details':'Drawings')===label);
- if(!slides.length&&!docs.length&&!(label==='Details'&&r.memo))continue;
- const el=slides.length?gallery(label,slides):block(label);
+ if(!extra&&!slides.length&&!docs.length&&!(label==='Details'&&r.memo))continue;
+ const el=extra||slides.length?gallery(label,slides):block(label);
  if(label==='Details'){para(el,r.memo);if(r.pending)para(el,'추가 확인 항목　'+r.pending)}
  for(const doc of docs){link(el,doc.url,doc.title);para(el,doc.desc)}
  }
- const personal=custom('#architecture/'+d.key).note||d.note;if(personal||r.review){const notes=block('Notes');para(notes,personal);if(r.review)para(notes,'조사 메모　'+r.review)}
+ if(capture)return;
+ const personal=detailNote(state,d.note);if(personal||r.review){const notes=block('Notes');para(notes,personal);if(r.review)para(notes,'조사 메모　'+r.review)}
  const facts=[['Architect',r.credit],['Location',place],['Year',year],['Programme',r.kind]].filter(x=>x[1]);
  const info=block('Info');info.insertAdjacentHTML('beforeend','<div class="facts">'+facts.map(([k,v])=>'<div>'+k+'<br><span>'+escaped(v)+'</span></div>').join('')+'</div>');
  if(d.title!==r.title||d.author!==r.credit)para(info,'기존 표기　'+[d.title,d.author].filter(Boolean).join(' · '));

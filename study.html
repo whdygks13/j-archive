@@ -122,6 +122,48 @@ header .global{display:flex;gap:clamp(16px,2.2vw,38px);align-items:center}header
 }
 @media(prefers-reduced-motion:reduce){#feed .heroPic img{animation:none}}
 #feed .pairing{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:end}#feed .pairing img{height:min(34vw,480px);object-fit:cover;margin-bottom:14px}#feed .pairing a:last-child img{object-fit:contain;object-position:left bottom}.feedHead>a{white-space:nowrap}
+/* Home only */
+#feed{max-width:1040px;width:76vw;margin:0 auto;padding-top:clamp(60px,8vh,102px);font-size:13px}
+body:has(#feed:not([hidden])) header{font-size:14px}
+body:has(#feed:not([hidden])) header .global a{font-size:13px}
+#feed .feature{grid-template-columns:minmax(0,1.95fr) minmax(220px,1fr);gap:clamp(42px,7vw,105px);align-items:center}
+#feed .heroPic{height:clamp(230px,35vh,350px);background:white}
+#feed .featureCopy{align-self:center;width:100%;min-width:0}
+#feed .featureCopy h1{font-size:clamp(21px,1.8vw,28px);line-height:1.23;margin:14px 0 10px;text-wrap:balance}
+#feed .featureCopy p{font-size:13px;line-height:1.85;margin-bottom:24px}
+#feed small{font-size:11px}
+#storySteps button{padding:9px 0;font-size:12px}
+#feed .feedBlock{margin-top:clamp(110px,12vw,190px);padding-top:15px}
+#feed .feedHead{margin-bottom:48px}
+#feed .feedHead h2{font-size:15px}
+#feed .pairing{grid-template-columns:1.8fr 1fr;gap:9%;width:90%;margin:auto}
+#feed .pairing img{height:clamp(165px,20vw,300px);object-fit:contain;object-position:center bottom}
+#feed .homeChairs{gap:28px}
+#feed .feedEvents img{height:255px}
+#feed .feedRows a{padding:15px 0}
+#feed .shelf{--unit:clamp(150px,13vw,195px)}
+#feed .volume{width:clamp(24px,2.6vw,38px)}
+#feed .volume[aria-expanded=true]{width:calc(var(--unit)*var(--high)*var(--ratio))}
+#feed .binding b{font-size:11px}
+#feed .feedObjects{gap:6%;width:90%;margin:auto}
+#feed .feedObjects figure{padding:16%}
+@media(max-width:1000px){#feed{width:86vw}}
+@media(max-width:760px){
+#feed{width:90%;font-size:12px;padding-top:42px}
+#feed .feature{grid-template-columns:100%;gap:30px}
+#feed .heroPic{height:clamp(134px,36vw,216px)}
+#feed .featureCopy h1{font-size:19px;margin:10px 0}
+#feed .featureCopy p{font-size:12px;max-width:32em;margin-bottom:18px}
+#feed .feedBlock{margin-top:90px}
+#feed .feedHead{margin-bottom:28px}
+#feed .feedHead h2{font-size:14px}
+#feed .pairing{width:100%;gap:6%}
+#feed .pairing img{height:30vw}
+#feed .feedEvents img{height:165px}
+#feed .homeChairs,#feed .feedObjects{gap:14px;width:100%}
+#feed .homeChairs a,#feed .feedObjects a{width:37%;font-size:11px}
+#feed .volume{min-width:29px}
+}
 </style></head><body>
 <header><a onclick="if(location.hash==='#home')scrollTo(0,0)" href="#home">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>

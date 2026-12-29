@@ -7,13 +7,13 @@
 @media(max-width:600px){body{font-size:12px}header{height:60px}nav{padding:10px 0;margin-bottom:14px}section{justify-content:space-between;gap:6px}figure{margin-bottom:7px}small{font-size:10px}}
 [hidden]{display:none!important}
 aside{font-size:15px;color:#adadad;gap:6.67px}aside button{display:grid;place-items:center;width:25.33px;height:25.33px;background:#f3f3f3;border:1px solid #f3f3f3;border-radius:0;font-size:9px;color:#333;letter-spacing:0}aside button:first-child{margin-left:3.33px}aside button:hover{background:#e5e5e5;border-color:#e5e5e5;text-decoration:none}
-.intro{display:grid;grid-template-columns:1fr 2fr;gap:20px;align-items:center;margin:75px 0}.intro h1{font:inherit;font-size:45px;text-transform:uppercase;margin:0 0 40px}.muted,.facts span{color:#888}.lead{font-size:17px;line-height:1.75;max-width:640px;word-break:keep-all}.lead summary{cursor:pointer;text-transform:uppercase;background:#f3f3f3;width:max-content;padding:5px 10px;font-size:10px;list-style:none;margin:15px 0}
+.intro{display:grid;grid-template-columns:1fr 2fr;gap:20px;align-items:center;margin:75px 0}.intro h1{font:inherit;font-size:45px;text-transform:uppercase;margin:0 0 40px}.muted,.facts span{color:#888}.lead{font-size:15px;line-height:1.75;max-width:640px;word-break:keep-all}.lead summary{cursor:pointer;text-transform:uppercase;background:#f3f3f3;width:max-content;padding:5px 10px;font-size:10px;list-style:none;margin:15px 0}
 .jump,h2{display:flex;align-items:center;gap:20px}.jump{position:sticky;top:0;background:white;z-index:2;overflow:auto;white-space:nowrap;border-block:1px solid #eee;padding:12px 0;font-size:13px}.jump a{margin-right:auto}h2{font:inherit;justify-content:space-between;margin:0 0 22px}h2 button{width:38px;background:#f3f3f3;margin-left:6px}.chapter{margin:55px 0 85px;scroll-margin-top:80px}
 .strip{display:flex;position:relative;gap:40px;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.strip>div{flex:none;scroll-snap-align:start;width:max-content;max-width:100%}.strip>div:last-child{scroll-snap-align:end}.view{padding:0;display:block;cursor:zoom-in;height:clamp(340px,47vh,580px);max-width:100%}.view img{width:auto;max-width:100%;height:100%;object-fit:contain}.caption,.chapter p{font-size:13px;line-height:1.8;color:#888;margin:12px 0 0;white-space:pre-line;max-width:700px}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:25px}.ref{display:block;width:max-content;margin:10px 0}.recommend{display:block;width:min(340px,100%)}.recommend img{height:190px;object-position:left;margin-bottom:12px}
 dialog{padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;color:#333}dialog[open]{display:grid;place-items:center;grid-template-columns:7% 86% 7%;grid-template-rows:90% 10%}dialog img{max-height:82dvh}dialog button{font-size:20px;padding:18px}dialog button:first-child{position:absolute;right:1%;top:1%}dialog div{grid-column:1/-1;font-size:13px}body:has(dialog[open]){overflow:hidden}
 @media(max-width:700px){aside{font-size:12px}.intro{display:block;margin:32px 0}.intro h1{font-size:27px;margin-bottom:14px}.lead{display:none}.jump{gap:14px;font-size:12px}.chapter{margin:28px 0 60px}.view{height:36vh}.strip{gap:20px}.facts{grid-template-columns:1fr 1fr}.caption{font-size:11px}}
-</style></head><body>
-<header><a href="./">Oman Archive<span>John Jo</span></a><a href="./#Archive/Architecture">All architecture ↗</a></header>
+.measures{margin-top:32px}.jump a{flex:none}header .fLink{margin-left:auto;margin-right:20px}@media(max-width:600px){header .fLink{margin:0}header{gap:6px;font-size:11px}}</style></head><body>
+<header><a href="./">Oman Archive<span>John Jo</span></a><a class="fLink" href="#barcelona">Furniture</a><a href="./#Archive/Architecture">All architecture ↗</a></header>
 <nav><div>Architecture　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
 <p id="status" role="status">건축 기록을 불러오는 중…</p><main></main><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
@@ -50,21 +50,18 @@ document.querySelectorAll('aside button').forEach((b,i)=>b.onclick=()=>{cols+=i?
 addEventListener('resize',prefer);prefer();
 const sendai='entry-a-49467537-d10f-438a-b6d3-8e36ff9214d7',reader=q('#reader'),zoom=q('dialog');
 function showProject(){
- const d=rows.find(v=>v.key===sendai),active=location.hash==='#sendai'&&!!d?.supplement;
+ const furniture=location.hash==='#barcelona',d=rows.find(v=>v.key===sendai),active=furniture||location.hash==='#sendai'&&!!d?.supplement;
  if(zoom.open)zoom.close();
  reader.hidden=!active;grid.hidden=q('nav').hidden=active;
- document.title=(active?'Sendai Mediatheque':'Architecture')+' · Oman Archive';
+ q('.fLink').href=furniture?'#':'#barcelona';q('.fLink').textContent=furniture?'Architecture':'Furniture';
+ document.title=(furniture?'Barcelona Chair':active?'Sendai Mediatheque':'Architecture')+' · Oman Archive';
  if(!active){reader.replaceChildren();return}
- const r=d.supplement;
- reader.innerHTML='<div class="intro"><div><h1>Sendai<br>Mediatheque</h1><div class="muted">'+escaped(r.credit)+'<br>Sendai, Japan　2001</div></div><div class="lead" lang="ko">도서관과 갤러리, 미디어 시설이 한 건물에 모여 있다. 층마다 달라지는 공간을 따라가다 보면 같은 자리에서 철골 튜브를 다시 만난다.<details><summary>Read more</summary>'+escaped(r.memo)+'</details></div></div><div class="jump"><a href="#">← Archive</a></div>';
- const bar=reader.querySelector('.jump');
+ 
  function block(label){
  const el=document.createElement('div');el.className='chapter';el.innerHTML='<h2>'+label+'</h2>';reader.append(el);
- const b=document.createElement('button');b.textContent=label;b.onclick=()=>el.scrollIntoView({behavior:'smooth'});bar.append(b);return el
+ const b=document.createElement('button');b.textContent=label;b.onclick=()=>el.scrollIntoView({behavior:'smooth'});reader.querySelector('.jump').append(b);return el
  }
- for(const [label,type] of [['Photographs','사진'],['Drawings','도면'],['Details','디테일']]){
- const slides=d.photos.filter(p=>originalSection(p)===label).map(p=>({src:p.src,caption:p.caption})).concat(r.media.filter(m=>m.type===type).map(m=>({src:m.url,caption:m.name,page:m.page})));
- if(!slides.length)continue;
+ function gallery(label,slides){
  const el=block(label);
  el.innerHTML+='<div class="strip"></div>';
  const strip=el.querySelector('.strip'),h=el.querySelector('h2');
@@ -78,6 +75,29 @@ function showProject(){
  const im=f.querySelector('img');im.alt=p.caption||label+' '+(i+1);im.onerror=()=>{im.hidden=true;f.querySelector('button').textContent='이미지를 불러올 수 없음';f.querySelector('button').disabled=true};im.src=p.src;
  f.querySelector('button').onclick=()=>enlarge(slides,i);strip.append(f)
  });
+ return el
+ }
+ if(furniture){
+ reader.innerHTML='<div class="intro"><div><h1>Barcelona<br>Chair</h1><div class="muted">Ludwig Mies van der Rohe<br>Knoll　250L</div></div><div class="lead" lang="ko">쿠션을 걷어 내면 하나의 면처럼 보이던 좌석이 여러 줄의 가죽 띠로 나뉜다. 앞 가로대에서 띠가 꺾이는 지점을 따라가면 쿠션을 받치는 구조가 보인다.</div></div><div class="jump"><a href="./#Archive/Furniture">← Furniture</a></div>';
+ const product='https://www.knoll.com/product/barcelona-chair',cad='https://www.knoll.com/design-plan/resources/furniture-symbols/showcase-symbols';
+ const model=(key,caption)=>({src:'T250L'+key+(['front','side','axon'].includes(key)?'.svg':'.webp'),caption,page:cad});
+ const photo=(src,caption)=>({src,caption,page:product});
+ gallery('Photographs',[photo('photos-barca.webp','Knoll · 250L'),photo('KNO_BAR_6043.jpg','프레임의 교차부'),photo('KNO_BAR_3930.jpg','쿠션과 스트랩')]);
+ const dim=gallery('Dimensions',[photo('mies_barcelona_dm.jpg','Knoll · 250L')]);
+ dim.insertAdjacentHTML('beforeend','<div class="facts measures"><div>Width<br>749 mm</div><div>Depth<br>762 mm</div><div>Height<br>768 mm</div><div>Seat height<br>432 mm</div></div><p>Knoll의 인치 표기 29.5 × 30 × 30.25 in, 좌면 높이 17 in을 밀리미터로 환산해 반올림했다.</p>');
+ gallery('Drawings',[model('front','Front'),model('side','Side'),model('axon','Axonometric')]).insertAdjacentHTML('beforeend','<p>Knoll T250L 3D 모델에서 투영한 선화. 제품 치수는 Dimensions의 제조사 도면을 기준으로 한다.</p>');
+ gallery('Assembly',[model('frame','01　Frame'),model('support','02　Leather straps'),model('study','03　Cushions'),model('explode','04　Exploded view')]).insertAdjacentHTML('beforeend','<p>모델에서 부품을 분리해 지지 관계를 살펴본 순서다. 스테인리스 사양은 304 강재를 성형하고 용접한 뒤 손으로 연마한다. 등과 좌면의 쿠션은 가죽 띠 17개가 받친다.</p>');
+ gallery('Joint',[model('jointcovered','쿠션을 올린 상태'),model('joint','쿠션 아래 가로대와 가죽 띠'),model('cross','프레임 교차부')]).insertAdjacentHTML('beforeend','<p>띠와 가로대가 만나는 위치는 모델에서 보인다. 띠 끝의 체결 부품과 용접 단면은 모델에 표현되지 않았다.</p>');
+ block('References').innerHTML+='<a class="ref" href="'+product+'">Knoll · Barcelona Chair ↗</a><a class="ref" href="'+cad+'">Knoll · 3D models ↗</a>';
+ block('Related').innerHTML+='<a class="recommend" href="https://www.knoll.com/design-plan/product/barcelona-stool">Barcelona Stool ↗<br><span class="muted">Ludwig Mies van der Rohe</span></a>';
+ scrollTo(0,0);return
+ }
+ const r=d.supplement;
+ reader.innerHTML='<div class="intro"><div><h1>Sendai<br>Mediatheque</h1><div class="muted">'+escaped(r.credit)+'<br>Sendai, Japan　2001</div></div><div class="lead" lang="ko">도서관과 갤러리, 미디어 시설이 한 건물에 모여 있다. 층마다 달라지는 공간을 따라가다 보면 같은 자리에서 철골 튜브를 다시 만난다.<details><summary>Read more</summary>'+escaped(r.memo)+'</details></div></div><div class="jump"><a href="#">← Archive</a></div>';
+ for(const [label,type] of [['Photographs','사진'],['Drawings','도면'],['Details','디테일']]){
+ const slides=d.photos.filter(p=>originalSection(p)===label).map(p=>({src:p.src,caption:p.caption})).concat(r.media.filter(m=>m.type===type).map(m=>({src:m.url,caption:m.name,page:m.page})));
+ if(!slides.length)continue;
+ const el=gallery(label,slides);
  if(label==='Drawings')el.insertAdjacentHTML('beforeend','<p class="caption">운영기관의 층별 안내도와 건립 당시 설계 자료를 구분해 수록했습니다.　<a href="'+escaped(r.sources[2])+'">Original plans ↗</a></p>')
  }
  if(d.note){let n=block('Notes');let p=document.createElement('p');p.textContent=d.note;n.append(p)}
@@ -97,8 +117,9 @@ function enlarge(slides,i){
 addEventListener('hashchange',showProject)
 
 async function start(){
- try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>recordItem('a',id,row));draw();showProject();q('#status').hidden=true}
+ try{const api=await import('./firestore.js');rows=(await api.readCollection('a')).filter(([,r])=>r.public!==false&&r.published!==false&&r.private!==true&&r.visibility!=='private'&&r.status!=='draft').map(([id,row])=>recordItem('a',id,row));draw();if(location.hash!=='#barcelona')showProject();q('#status').hidden=true}
  catch(e){q('#status').textContent='기록을 불러오지 못했어. 새로고침하거나 All architecture에서 기존 목록을 확인해 줘.'}
 }
+if(location.hash==='#barcelona')showProject();
 start();
 </script></body></html>

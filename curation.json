@@ -29,5 +29,187 @@
         "section": "Details"
       }
     ]
+  },
+  "#new-staatsbibliothek-unter-den-linden": {
+    "category": "Architecture",
+    "info": {
+      "title": "Staatsbibliothek Unter den Linden",
+      "credit": "HG Merz · Ernst von Ihne (original)",
+      "place": "Berlin, Germany · Unter den Linden 8",
+      "year": "1914 / 2013 / 2021",
+      "structure": "Precast concrete · steel connections · double-skin glass façade",
+      "materials": "Orange carpet · poplar veneer · glass · translucent textile"
+    },
+    "coords": "52.51813,13.39141",
+    "images": [
+      {
+        "src": "https://merzmerz.de/wp-content/uploads/2023/07/Lesesaal_Totale_einger-1280x874.jpg",
+        "caption": "General reading room · Udo Meinel",
+        "section": "Photographs",
+        "page": "https://merzmerz.de/stabi/"
+      },
+      {
+        "src": "https://merzmerz.de/wp-content/uploads/2023/07/Aufgang_Lesesaal-1280x1251.jpg",
+        "caption": "Stair to the reading room · Udo Meinel",
+        "section": "Photographs",
+        "page": "https://merzmerz.de/stabi/"
+      },
+      {
+        "src": "https://merzmerz.de/wp-content/uploads/2023/07/Glaskubus_beleuchtet-abend_jfmueller-1280x910.jpg",
+        "caption": "Glass cube at dusk · J. F. Müller",
+        "section": "Photographs",
+        "page": "https://merzmerz.de/stabi/"
+      },
+      {
+        "src": "https://merzmerz.de/wp-content/uploads/2023/07/Luftbild_SPK-1280x860.jpg",
+        "caption": "Aerial view · SPK",
+        "section": "Photographs",
+        "page": "https://merzmerz.de/stabi/"
+      },
+      {
+        "src": "https://merzmerz.de/wp-content/uploads/2023/07/Rara_Totale1-1280x899.jpg",
+        "caption": "Rare books reading room · Udo Meinel",
+        "section": "Photographs",
+        "page": "https://merzmerz.de/stabi/"
+      },
+      {
+        "src": "https://merzmerz.de/wp-content/uploads/2023/07/Lesekabine2-1280x825.jpg",
+        "caption": "Individual reading alcove · Udo Meinel",
+        "section": "Photographs",
+        "page": "https://merzmerz.de/stabi/"
+      },
+      {
+        "src": "https://merzmerz.de/wp-content/uploads/2023/07/Decke_Lesesaal-1280x848.jpg",
+        "caption": "Translucent ceiling · Udo Meinel",
+        "section": "Details",
+        "page": "https://merzmerz.de/stabi/"
+      },
+      {
+        "src": "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58eef012eb9d26bc.jpg",
+        "caption": "Glass forming mould · HG Merz",
+        "section": "Details",
+        "page": "https://www.baunetzwissen.de/glas/objekte/kultur/staatsbibliothek-unter-den-linden-in-berlin-3352547"
+      },
+      {
+        "src": "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/b920680e53602b5d.jpg",
+        "caption": "Glass bending jig · HG Merz",
+        "section": "Details",
+        "page": "https://www.baunetzwissen.de/glas/objekte/kultur/staatsbibliothek-unter-den-linden-in-berlin-3352547"
+      },
+      {
+        "src": "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/7149266a6a69b567.jpg",
+        "caption": "Thermally formed glass detail · HG Merz",
+        "section": "Details",
+        "page": "https://www.baunetzwissen.de/glas/objekte/kultur/staatsbibliothek-unter-den-linden-in-berlin-3352547"
+      },
+      {
+        "src": "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58f6958e57b688fe.jpg",
+        "caption": "Double-skin façade · Kati Türschmann",
+        "section": "Details",
+        "page": "https://www.baunetzwissen.de/glas/objekte/kultur/staatsbibliothek-unter-den-linden-in-berlin-3352547"
+      }
+    ],
+    "sections": {
+      "Photographs": {
+        "items": {
+          "https://merzmerz.de/wp-content/uploads/2023/07/Lesesaal_Totale_einger-1280x874.jpg": {
+            "comment": "중앙 열람 공간에 주황색 바닥이 이어지고, 여러 층의 서가가 둘레를 감싼다."
+          },
+          "https://merzmerz.de/wp-content/uploads/2023/07/Aufgang_Lesesaal-1280x1251.jpg": {
+            "comment": "기존 건물의 축을 따라 새 열람실로 향한다."
+          },
+          "https://merzmerz.de/wp-content/uploads/2023/07/Glaskubus_beleuchtet-abend_jfmueller-1280x910.jpg": {
+            "comment": "중정 위로 드러나는 반투명 유리 입방체."
+          },
+          "https://merzmerz.de/wp-content/uploads/2023/07/Luftbild_SPK-1280x860.jpg": {
+            "comment": "기존 건물의 여러 중정 사이에 새 중심 공간이 자리한다."
+          },
+          "https://merzmerz.de/wp-content/uploads/2023/07/Rara_Totale1-1280x899.jpg": {
+            "comment": "별도의 희귀본 열람실. 기존 건물과 새로운 가구가 함께 놓인다."
+          },
+          "https://merzmerz.de/wp-content/uploads/2023/07/Lesekabine2-1280x825.jpg": {
+            "comment": "개별 열람석과 큰 홀 사이의 관계를 볼 수 있다."
+          }
+        },
+        "order": [
+          "https://merzmerz.de/wp-content/uploads/2023/07/Lesesaal_Totale_einger-1280x874.jpg",
+          "https://merzmerz.de/wp-content/uploads/2023/07/Aufgang_Lesesaal-1280x1251.jpg",
+          "https://merzmerz.de/wp-content/uploads/2023/07/Glaskubus_beleuchtet-abend_jfmueller-1280x910.jpg",
+          "https://merzmerz.de/wp-content/uploads/2023/07/Luftbild_SPK-1280x860.jpg",
+          "https://merzmerz.de/wp-content/uploads/2023/07/Rara_Totale1-1280x899.jpg",
+          "https://merzmerz.de/wp-content/uploads/2023/07/Lesekabine2-1280x825.jpg"
+        ]
+      },
+      "Details": {
+        "items": {
+          "https://merzmerz.de/wp-content/uploads/2023/07/Decke_Lesesaal-1280x848.jpg": {
+            "comment": "유리와 반투명 직물로 빛을 걸러내는 천장."
+          },
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58eef012eb9d26bc.jpg": {
+            "comment": "중력 굽힘으로 유리를 열성형하는 틀."
+          },
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/b920680e53602b5d.jpg": {
+            "comment": "유리 성형의 제작 자료."
+          },
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/7149266a6a69b567.jpg": {
+            "comment": "외부 유리의 표면 요철. BauNetz는 외측 유리 3,000 × 950 mm, 두께 8 mm로 기록한다."
+          },
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58f6958e57b688fe.jpg": {
+            "comment": "이중 유리 외피 사이에 유지관리 통로가 있다. 구조 설계사는 철제 연결부를 통한 골조와 외피의 결합을 설명한다. 내부 접합 상세도는 미확인."
+          }
+        },
+        "order": [
+          "https://merzmerz.de/wp-content/uploads/2023/07/Decke_Lesesaal-1280x848.jpg",
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58eef012eb9d26bc.jpg",
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/b920680e53602b5d.jpg",
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/7149266a6a69b567.jpg",
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58f6958e57b688fe.jpg"
+        ]
+      }
+    },
+    "cover": "https://merzmerz.de/wp-content/uploads/2023/07/Lesesaal_Totale_einger-1280x874.jpg",
+    "personal": "감상 초안\n주황색 카펫은 여러 층에 둘러싸인 중앙 열람실을 하나의 연속된 장소처럼 보이게 한다. 역사적 건물의 중심축과 새 열람실의 기하학이 이어지는 지점도 흥미롭다. 기존 돔 열람실의 비례를 유리 큐브로 해석한 설계이며, 구조체는 물류 여건 때문에 프리캐스트 콘크리트로 구성하고 특수 매입 부품으로 연결했다(Werner Sobek). 전체 복원은 2019년 준공 인계, 2021년 재개관. 새 열람실은 2013년 개관했다. 구조 접합 시공 상세도는 별도 확인 필요.",
+    "refs": [
+      [
+        "Drawings · Longitudinal section · Bauwelt 4/2013 (pp. 14–15)",
+        "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=1"
+      ],
+      [
+        "Drawings · Floor plans, 1:1000 · Bauwelt 4/2013 (pp. 20–21)",
+        "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=4"
+      ],
+      [
+        "Drawings · Second basement plan · Bauwelt 4/2013 (pp. 22–23)",
+        "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=5"
+      ],
+      [
+        "Details · Structural and façade engineering · Werner Sobek",
+        "https://www.wernersobek.com/de/projekte/staatsbibliothek-berlin/"
+      ],
+      [
+        "Details · Glass bending and glazing assembly · BauNetz Wissen",
+        "https://www.baunetzwissen.de/glas/objekte/kultur/staatsbibliothek-unter-den-linden-in-berlin-3352547"
+      ],
+      [
+        "Architect · merz merz",
+        "https://merzmerz.de/stabi/"
+      ],
+      [
+        "Library · House Unter den Linden",
+        "https://staatsbibliothek-berlin.de/die-staatsbibliothek/die-gebaeude/haus-unter-den-linden"
+      ],
+      [
+        "SPK · Restoration and reopening",
+        "https://www.preussischer-kulturbesitz.de/standorte/bauvorhaben/staatsbibliothek/haus-unter-den-linden.html"
+      ],
+      [
+        "Library · Orange carpet and interior finishes (Bibliotheksmagazin 2021/2)",
+        "https://staatsbibliothek-berlin.de/fileadmin/user_upload/zentrale_Seiten/ueber_uns/Publikationen/Bibliotheksmagazin/Bibliotheksmagazin_2021_2.pdf#page=5"
+      ],
+      [
+        "Coordinates · GeoNames",
+        "https://www.geonames.org/10375725/staatsbibliothek-zu-berlin-haus-unter-den-linden.html"
+      ]
+    ]
   }
 }

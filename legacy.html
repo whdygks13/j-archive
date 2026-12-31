@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oman Archive</title>
+  <title>SECOND IMPRESSIONS</title>
 
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -202,7 +202,7 @@
     <!-- Topbar -->
     <header class="topbar eng">
       <div class="brand">
-        <div class="brand-name" id="mainBrandName">Oman Archive // a</div>
+        <div class="brand-name" id="mainBrandName">SECOND IMPRESSIONS // a</div>
       </div>
       <div class="search-row">
         <label class="search"><input id="searchInput" type="search" placeholder="Search..."></label>
@@ -223,14 +223,14 @@
       </ul>
       <p class="float_clear"></p>
       <div id="copyright" class="eng">
-        <p>all images and content</p><p>© Oman Archive</p>
+        <p>all images and content</p><p>© SECOND IMPRESSIONS</p>
       </div>
     </div>
 
     <!-- World Map View -->
     <section class="map-view" id="mapView" aria-label="world map">
       <header class="map-header eng">
-        <div class="brand-name" id="mapBrandName">Oman Archive // a // GEOGRAPHY</div>
+        <div class="brand-name" id="mapBrandName">SECOND IMPRESSIONS // a // GEOGRAPHY</div>
         <p class="btn_go_main eng" id="closeMapBtn" title="Back">메인페이지로 이동</p>
       </header>
       <div id="mapContainer"></div>
@@ -352,13 +352,13 @@
     function image(src,alt){
       const el=new Image();el.alt=alt||'';el.loading='lazy';el.referrerPolicy='no-referrer';
       if(/^https:\/\//i.test(src)||/^data:image\/(jpeg|png|webp|gif);base64,/i.test(src))el.src=src;
-      else el.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240"><rect width="100%" height="100%" fill="#f6f5f1"/><text x="50%" y="52%" text-anchor="middle" fill="#aaa" font-family="Georgia" font-size="19">Oman Archive</text></svg>');
+      else el.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240"><rect width="100%" height="100%" fill="#f6f5f1"/><text x="50%" y="52%" text-anchor="middle" fill="#aaa" font-family="Georgia" font-size="19">SECOND IMPRESSIONS</text></svg>');
       return el;
     }
     function switchTo(code){
       realm.value=code;currentRealm=realm.value||'a';history.replaceState(null,'','/legacy.html?collection='+currentRealm);realm.value=currentRealm;
-      document.getElementById('mainBrandName').textContent='Oman Archive // '+currentRealm;
-      document.getElementById('mapBrandName').textContent='Oman Archive // '+currentRealm+' // GEOGRAPHY';
+      document.getElementById('mainBrandName').textContent='SECOND IMPRESSIONS // '+currentRealm;
+      document.getElementById('mapBrandName').textContent='SECOND IMPRESSIONS // '+currentRealm+' // GEOGRAPHY';
       document.getElementById('searchInput').value='';
       archProjects=[];exhiProjects=[];renderProjects();document.getElementById('empty').textContent='Loading…';listenToCloud();
     }

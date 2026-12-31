@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Architecture · Oman Archive — John Jo</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Architecture · SECOND IMPRESSIONS — John Jo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400&display=swap">
 <style>
 @font-face{font-family:Pretendard;src:url('./PretendardVariable.woff2') format('woff2');font-display:swap}
@@ -111,7 +111,7 @@ header .global{display:flex;gap:clamp(16px,2.2vw,38px);align-items:center}header
 .feedObjects{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.feedObjects figure{padding:13%}
 #feed .shelf{--unit:clamp(190px,19vw,290px);padding-top:0}
 #feedBookLabel{display:block;margin-top:20px;min-height:40px}
-#feed .foot{display:flex;justify-content:space-between;margin-top:100px;padding-top:20px;border-top:1px solid #ddd}
+#feed .foot{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;margin-top:100px;padding-top:20px;border-top:1px solid #ddd}
 @media(hover:hover){#feed :is(.feedRows,.homeChairs,.feedObjects):has(a:hover)>a:not(:hover){opacity:.5}#feed a{transition:opacity .3s}}
 @media(max-width:760px){
 #feed .feature,.feedEvents{grid-template-columns:minmax(0,1fr);gap:24px}
@@ -165,7 +165,7 @@ body:has(#feed:not([hidden])) header .global a{font-size:13px}
 #feed .volume{min-width:29px}
 }
 </style></head><body>
-<header><a onclick="if(location.hash==='#home')scrollTo(0,0)" href="#home">Oman Archive<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
+<header><a onclick="if(location.hash==='#home')scrollTo(0,0)" href="#home">SECOND IMPRESSIONS<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
 <p id="status" role="status">건축 기록을 불러오는 중…</p><div id="feed" hidden></div><main></main><div id="searchArea" hidden><div class="queryLine"><input type="search" id="archiveQuery" aria-label="아카이브 전체 검색" placeholder="Title, designer, place…" autocomplete="off"><button id="resetQuery">Reset</button></div><div id="scopes"></div><div id="searchMsg" style="color:#777;font-size:13px;margin-bottom:16px" role="status"></div><div id="hits"></div></div><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
@@ -255,14 +255,14 @@ const eventKeys={"1287d7cd-8bb1-43ba-bd8c-81ce643c06a4": "exhibitions", "169e143
 let events,eventMode='Images';
 function eventView(){
  const kind=location.hash.split('/')[0].slice(1),title=kind==='talks'?'Talks':'Exhibitions';
- document.title=title+' · Oman Archive';q('#label').textContent=title;q('#count').textContent='';q('section').replaceChildren();q('aside').hidden=true;
+ document.title=title+' · SECOND IMPRESSIONS';q('#label').textContent=title;q('#count').textContent='';q('section').replaceChildren();q('aside').hidden=true;
  grid.hidden=reader.hidden=true;q('nav').hidden=false;bookArea.hidden=false;bookArea.replaceChildren();
  if(!events){q('#status').hidden=false;q('#status').textContent='기록을 불러오는 중…';readBooks();return}
  q('#status').hidden=true;
  const items=events.filter(v=>v.kind===kind);q('#count').textContent=items.length;
  const i=items.findIndex(v=>v.href===location.hash);
  if(i>=0){
- const d=items[i];document.title=d.title+' · Oman Archive';q('nav').hidden=true;
+ const d=items[i];document.title=d.title+' · SECOND IMPRESSIONS';q('nav').hidden=true;
  bookArea.innerHTML='<div class="intro"><div><h1>'+escaped(d.title)+'</h1><footer>'+escaped(d.author)+'<br>'+escaped(d.info)+'</footer></div></div><div class="jump"><a href="#'+kind+'">← '+title+'</a><a href="'+items[(i+1)%items.length].href+'">Next →</a></div><div class="chapter"><div class="strip"></div><p></p></div>';
  const strip=bookArea.querySelector('.strip');
  d.photos.forEach((p,j)=>{const cell=document.createElement('div');cell.innerHTML='<button class="view"><img loading="lazy" referrerpolicy="no-referrer" alt=""></button><div class="caption">'+num(j)+' / '+num(d.photos.length)+'　'+escaped(p.caption)+'</div>';const img=cell.querySelector('img');img.alt=p.caption||d.title;img.src=p.src;cell.querySelector('button').onclick=()=>enlarge(d.photos,j);strip.append(cell)});
@@ -305,14 +305,14 @@ function coverOf(b){
 }
 function bookView(){
  if(!location.hash.startsWith('#books'))return eventView();
- document.title='Books · Oman Archive';q('#label').textContent='Books';q('section').replaceChildren();q('aside').hidden=true;
+ document.title='Books · SECOND IMPRESSIONS';q('#label').textContent='Books';q('section').replaceChildren();q('aside').hidden=true;
  grid.hidden=reader.hidden=true;q('nav').hidden=false;bookArea.hidden=false;bookArea.replaceChildren();q('#count').textContent='';
  if(!libraryRows){q('#status').hidden=false;q('#status').textContent='서적 기록을 불러오는 중…';readBooks();return}
  q('#status').hidden=true;
  if(!libraryRows.length){bookArea.textContent='공개된 책이 없습니다.';return}
  const index=libraryRows.findIndex(b=>b.href===location.hash);
  if(index>=0){
- selectedBook=index;const b=libraryRows[index];q('nav').hidden=true;document.title=b.title+' · Oman Archive';
+ selectedBook=index;const b=libraryRows[index];q('nav').hidden=true;document.title=b.title+' · SECOND IMPRESSIONS';
  bookArea.innerHTML='<div id="bookPage"><button class="view" aria-label="표지 확대"></button><div><a href="#books">← Books</a><h1>'+escaped(b.title)+'</h1><footer>'+escaped(b.author)+'</footer><p>'+escaped(b.note)+'</p>'+(b.source?'<a href="'+escaped(b.source)+'" rel="noopener" target="_blank">Source ↗</a>':'')+'<a href="'+libraryRows[(index+1)%libraryRows.length].href+'">Next book →</a></div></div>';
  const btn=q('#bookPage button');btn.append(coverOf(b));btn.onclick=()=>{if(b.cover)enlarge([{src:b.cover,caption:b.title}],0)};scrollTo(0,0);return
  }
@@ -371,7 +371,7 @@ function clusters(records,map){
  return groups
 }
 async function atlasView(){
- const run=atlasRun;document.title='Map · Oman Archive';grid.hidden=true;reader.hidden=true;q('nav').hidden=false;q('aside').hidden=true;
+ const run=atlasRun;document.title='Map · SECOND IMPRESSIONS';grid.hidden=true;reader.hidden=true;q('nav').hidden=false;q('aside').hidden=true;
  q('#label').textContent='Architecture';q('section').innerHTML='<a href="#">← Grid</a><button id="world">Reset</button><input id="mapSearch" type="search" aria-label="건축물, 설계자, 위치 검색" placeholder="Search map">';
  const area=q('#atlas');area.hidden=false;
  area.innerHTML='<div id="geo"><div id="baseMap"></div><div id="dots"></div><div id="mapMsg">Loading map…</div><div id="mapCard" hidden></div></div><div id="mapList"></div>';
@@ -466,7 +466,7 @@ const objectPath=()=>location.hash==='#objects'||location.hash.startsWith('#obje
 let om='Grid';
 function objectList(){
  reader.hidden=true;reader.replaceChildren();grid.hidden=q('nav').hidden=false;grid.replaceChildren();q('section').replaceChildren();q('#status').hidden=true;
- document.title='Objects · Oman Archive';q('#label').textContent='Objects';q('#count').textContent=objects.length;
+ document.title='Objects · SECOND IMPRESSIONS';q('#label').textContent='Objects';q('#count').textContent=objects.length;
  const boxes=om==='Grid';grid.className=boxes?'objectGrid':'bookIndex';q('aside').hidden=!boxes;
  for(const name of ['Grid','Index']){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===om));b.onclick=()=>{om=name;objectList()};q('section').append(b)}
  objects.forEach((o,i)=>{
@@ -523,7 +523,7 @@ function searchResults(){
 }
 function searchPage(){
  grid.hidden=reader.hidden=bookArea.hidden=q('nav').hidden=q('#status').hidden=true;
- document.title='Search · Oman Archive';
+ document.title='Search · SECOND IMPRESSIONS';
  if(!rows.length&&!busy)start();if(!libraryRows&&!bookLoading)readBooks();
  searchResults();if(returnY)scrollTo(0,returnY);else queryBox.focus({preventScroll:true});returnY=0
 }
@@ -972,7 +972,7 @@ function feedRecords(){
  if(libraryRows.length)show(libraryRows[0],0)
 }
 function homeView(){
- document.title='Oman Archive — John Jo';
+ document.title='SECOND IMPRESSIONS — John Jo';
  for(const el of [grid,reader,bookArea,searchArea,q('nav'),q('#status')])el.hidden=true;
  home.hidden=false;
  if(home.childElementCount){if(q('#curate')){scrollTo(0,0);q('#pinMap')?.dispatchEvent(new Event('resized'))}return;}
@@ -984,7 +984,7 @@ function homeView(){
  feedBlock('Books','books','<div class="shelf" id="homeShelf"></div><a id="feedBookLabel"></a>','<small>책등 디자인 시안</small>')+
  feedBlock('Objects','objects','<div class="objectGrid feedObjects"></div>')+
  feedBlock('Talks','talks','<div id="talkHome"></div>')+
- '<div class="foot"><a href="#map">Architecture map ↗</a><button>Back to top ↑</button></div>';
+ '<div class="foot"><div><small>SECOND IMPRESSIONS — An Archive of Looking Again</small><br><a href="./index.html#About">About ↗</a></div><a href="#map">Architecture map ↗</a><button>Back to top ↑</button></div>';
  q('#feed .foot button').onclick=()=>scrollTo(0,0);
  tension.forEach(([cat],i)=>{const b=document.createElement('button');b.innerHTML='<span>'+num(i)+'　'+cat+'</span><span>→</span>';b.onclick=()=>featureAt(i);b.onpointerenter=e=>{if(e.pointerType==='mouse'&&storyAt!==i)featureAt(i)};q('#storySteps').append(b)});loadPicks();
  for(const [key,title,,, ,H,,top,bottom,x,h] of chairs){
@@ -1027,11 +1027,11 @@ function showProject(){
  if(zoom.open)zoom.close();
  reader.hidden=!active;grid.hidden=q('nav').hidden=active;
  q('#status').hidden=true;
- if(location.hash==='#furniture'){reader.replaceChildren();document.title='Furniture · Oman Archive';furnitureIndex();return}
+ if(location.hash==='#furniture'){reader.replaceChildren();document.title='Furniture · SECOND IMPRESSIONS';furnitureIndex();return}
  if(!obj&&!furniture&&!rows.length){grid.replaceChildren();q('section').replaceChildren();q('#label').textContent='Architecture';q('#count').textContent='';q('#status').hidden=false;if(!busy){q('#status').textContent='건축 기록을 불러오는 중…';start()}return}
  if(!isSeat()&&grid.classList.contains('chairs'))draw();
  if(location.hash==='#map'){atlasView();return}
- document.title=(furniture?furniture[1]:d?(d.supplement?.title||d.title):'Architecture')+' · Oman Archive';
+ document.title=(furniture?furniture[1]:d?(d.supplement?.title||d.title):'Architecture')+' · SECOND IMPRESSIONS';
  if(!active){reader.replaceChildren();return}
  
  renderDetail(reader,obj,furniture,d)
@@ -1080,14 +1080,14 @@ function renderDetail(reader,obj,furniture,d,capture){
  }
  if(state.category){
  const preview=new URLSearchParams(location.search).has('curate'),back=preview?'#home':state.category==='Architecture'?'#':'#'+state.category.toLowerCase();
- document.title=meta.title+' · Oman Archive';
+ document.title=meta.title+' · SECOND IMPRESSIONS';
  reader.innerHTML='<div class="intro"><div><h1>'+escaped(meta.title)+'</h1><div class="muted">'+escaped(meta.credit||'')+'</div></div></div><div class="jump"><a href="'+back+'">← '+(preview?'편집기로 돌아가기':state.category)+'</a></div>';
  for(const label of entrySections(state))if(visibleMedia(state,label).length)gallery(label,[]);
  if(state.personal){const p=document.createElement('p');p.style.whiteSpace='pre-wrap';p.textContent=state.personal;block('Notes').append(p)}
  references();scrollTo(0,0);return
  }
  if(obj){
- if(!capture)document.title=obj.title+' · Oman Archive';
+ if(!capture)document.title=obj.title+' · SECOND IMPRESSIONS';
  const sam=obj.key==='sam',pic=(src,caption)=>({src,caption,page:obj.url});
  reader.innerHTML='<div class="intro"><div><h1>'+escaped(obj.title)+'</h1><div class="muted">'+escaped(obj.by)+'<br>'+obj.type+'</div></div></div><div class="jump"><a href="#objects">← Objects</a></div>';
  const photos=[pic(obj.src,obj.title+' · '+(sam?'Davide Groppi':'Wikimedia Commons'))];

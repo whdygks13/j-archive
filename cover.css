@@ -470,3 +470,6 @@ header .logo,#cover .mast,.bar h1{font-weight:400;letter-spacing:-.035em}
 .recordView .print img{max-height:54svh;object-fit:contain}
 .recordView .stream{padding-bottom:12vh}
 @media(max-width:850px){.recordBar{gap:8px 16px;padding:0 0 24px}.recordBar span{width:100%}.recordBar a,.recordBar button{padding:9px 0}}
+
+/* Longer archive name: preserve whitespace and avoid overlap on small screens. */
+@media(max-width:760px){#cover .mast{font-size:clamp(14px,3.8vw,21px)}header .logo{font-size:clamp(14px,3.5vw,21px)}}

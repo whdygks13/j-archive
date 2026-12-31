@@ -8,13 +8,46 @@ const labels={
  ATTACHMENT:['Ceiling canopy','천장 고정 및 커버'],CABLE:['Power cable','전력 공급 케이블'],WIRE:['Suspension wire','현수 구조'],CAP:['Metal collar','상부 금속 칼라'],CAP_2:['Upper cap','상부 고정 캡'],CAP_3:['Retaining plate','고정 플레이트'],SCREW:['Retaining screw','공식 CAD에 포함된 나사 형상. 실제 규격 미확인.'],CUPOLA_EXT_INT:['Upper dome collar','돔의 상부 연결부'],CUPOLA_EXT_1:['Outer dome','반구형 외피'],INTERNAL_REFLECTOR:['Plaster lining','석고 내부 마감. 부조는 제조사 텍스처 사용.'],LAMP_HOLDER:['Lamp socket','공식 소켓 모델'],DIFFUSER_HOLDER:['Diffuser holder','디퓨저 지지부'],DIFFUSER:['Opal glass diffuser','오팔 유리 디퓨저'],FREGIO:['Decorative trim','천공된 금속 장식부'],EST_BULB:['E27 bulb','전구 외형 추정'],EST_BASE:['Screw base','E27 형상을 참고한 나사 베이스'],EST_THREAD:['Helical thread','나사산의 형상과 길이 추정'],EST_CONTACT:['End contact','접점 형상 추정'],EST_INSULATOR:['Insulating ring','절연 링 형상 추정'],EST_RING:['Seal ring','씰 링 형상 및 위치 추정'],EST_FILAMENT:['Filament','내부 필라멘트 예시. 실제 전구 사양 미확인.']
 };
 const order=Object.keys(labels);
+// Canvas fallback when GPU rendering is disabled: same component meshes, camera and controls.
+class CanvasAssemblyRenderer {
+ constructor(){this.domElement=document.createElement('canvas');this.ctx=this.domElement.getContext('2d');if(!this.ctx)throw Error('Canvas unavailable');this.frame=0;this.disposed=false;}
+ setSize(w,h){this.domElement.width=w;this.domElement.height=h;this.domElement.style.width='100%';this.domElement.style.height='100%';}
+ render(scene,camera){if(this.frame||this.disposed)return;this.frame=requestAnimationFrame(()=>{this.frame=0;if(!this.disposed)this.draw(scene,camera)})}
+ draw(scene,camera){
+  const c=this.ctx,w=this.domElement.width,h=this.domElement.height;c.fillStyle='#f7f7f6';c.fillRect(0,0,w,h);
+  scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);
+  const vp=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),faces=[];
+  scene.traverseVisible(o=>{
+   if(!o.isMesh)return;
+   const g=o.geometry,a=g.attributes.position,idx=g.index,mat=o.material,m=new THREE.Matrix4().multiplyMatrices(vp,o.matrixWorld).elements;
+   const v=new Float32Array(a.count*3);
+   for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),t=m[3]*x+m[7]*y+m[11]*z+m[15];
+    v[i*3]=(m[0]*x+m[4]*y+m[8]*z+m[12])/t*w/2+w/2;v[i*3+1]=h/2-(m[1]*x+m[5]*y+m[9]*z+m[13])/t*h/2;v[i*3+2]=t;
+   }
+   const col=mat.color.clone().convertLinearToSRGB(),sel=mat.emissiveIntensity>0.1&&mat.emissive?.getHex()!==0;
+   const colors=Array.from({length:12},(_,k)=>{const l=.46+k*.05;const rgb=sel?[210,142,55]:[col.r*255,col.g*255,col.b*255];return 'rgba('+rgb.map(x=>Math.min(255,Math.round(x*l))).join(',')+','+(mat.transparent?Math.max(.25,mat.opacity):1)+')'});
+   const num=idx?idx.count:a.count;
+   for(let k=0;k<num;k+=3){const i=(idx?idx.getX(k):k)*3,j=(idx?idx.getX(k+1):k+1)*3,l=(idx?idx.getX(k+2):k+2)*3;
+    const x=v[i],y=v[i+1],x2=v[j],y2=v[j+1],x3=v[l],y3=v[l+1],d=(v[i+2]+v[j+2]+v[l+2])/3;
+    if(v[i+2]<=.005||v[j+2]<=.005||v[l+2]<=.005||Math.max(x,x2,x3)<0||Math.min(x,x2,x3)>w||Math.max(y,y2,y3)<0||Math.min(y,y2,y3)>h)continue;
+    const ax=x2-x,ay=y2-y,bx=x3-x,by=y3-y,area=ax*by-ay*bx;if(Math.abs(area)<.025)continue;
+    const normal=g.attributes.normal;let shade=.7;
+    if(normal){const n=new THREE.Vector3(normal.getX(i/3),normal.getY(i/3),normal.getZ(i/3)).transformDirection(o.matrixWorld).transformDirection(camera.matrixWorldInverse);shade=.48+.52*Math.abs(n.dot(lightVec));}
+    faces.push([d,x,y,x2,y2,x3,y3,colors[Math.max(0,Math.min(11,Math.floor((shade-.46)/.05)))]]);
+   }
+  });
+  faces.sort((a,b)=>b[0]-a[0]);for(const f of faces){c.fillStyle=f[7];c.beginPath();c.moveTo(f[1],f[2]);c.lineTo(f[3],f[4]);c.lineTo(f[5],f[6]);c.closePath();c.fill();}
+ }
+ dispose(){this.disposed=true;if(this.frame)cancelAnimationFrame(this.frame)}
+}
+const lightVec=new THREE.Vector3(-.4,.7,1).normalize();
 export async function mountAssembly(el){
  if(el.dataset.loaded)return;el.dataset.loaded='true';
  el.innerHTML='<div class="asm-body"><div class="asm-stage"><div class="asm-canvas" role="img" aria-label="회전 및 분해 가능한 Skygarden 1 3D 모델"></div><div class="asm-status" role="status">3D 모델 불러오는 중…</div><div class="asm-view-buttons"><button type="button" data-action="reset">Reset view</button><button type="button" data-action="below">Underside</button></div></div><div class="asm-side"><div class="asm-slider"><div><label for="asm-explode">Explode</label><output>0%</output></div><input id="asm-explode" type="range" min="0" max="100" value="0"><div class="asm-slider-end"><button type="button" data-action="assembled">Assembled</button><button type="button" data-action="exploded">Exploded</button></div></div><div class="asm-options"><label><input type="checkbox" data-toggle="shell" checked> Outer dome</label><label><input type="checkbox" data-toggle="liner" checked> Plaster lining</label><label><input type="checkbox" data-toggle="estimated" checked> Estimated parts</label></div><div class="asm-selection" aria-live="polite"><span>Parts</span><div class="asm-selected-name">Select a part</div><p>부품을 클릭하면 세부 정보를 볼 수 있어.</p><div class="asm-actions"><button type="button" data-action="focus" disabled>Focus part</button><button type="button" data-action="isolate" disabled>Isolate</button></div></div><div class="asm-list" aria-label="부품 목록"></div></div></div><div class="asm-foot"><p>Official CAD 14 · Estimated 7 · 도면 연구용 모델. 제조사 CAD는 축약된 케이블을 포함하며, 배치·추정 부품의 사양은 실측과 다를 수 있어. 석고 부조는 원본 텍스처를 사용했어.</p><a href="'+source+'" target="_blank" rel="noopener">Flos official CAD and drawings ↗</a></div>';
  const q=s=>el.querySelector(s), status=q('.asm-status'), box=q('.asm-canvas'), slider=q('input[type=range]');
  let renderer,controls,scene,model,camera,draco,observer,clean;
  try{
-  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setClearColor(0xf7f7f6,1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setClearColor(0xf7f7f6,1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;}catch(webglError){renderer=new CanvasAssemblyRenderer();q('.asm-foot p').append(' · 호환 모드: 텍스처 없이 형상 위주로 표시.');}
   box.append(renderer.domElement);renderer.domElement.setAttribute('aria-label','Skygarden 3D assembly; drag to rotate, scroll to zoom');
   scene=new THREE.Scene();scene.add(new THREE.HemisphereLight(0xffffff,0xb7b7b7,2.0));
   for(const [p,intensity] of [[[1.4,2,2.4],3.1],[[-1.2,.2,1.4],1.6],[[.8,1,-2],2.1]]){const l=new THREE.DirectionalLight(0xffffff,intensity);l.position.set(...p);scene.add(l)}

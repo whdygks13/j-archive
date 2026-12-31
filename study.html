@@ -1168,7 +1168,7 @@ function renderDetail(reader,obj,furniture,d,capture){
  for(const label of entrySections(state)){
  if(!capture&&location.hash==='#new-skygarden'&&label==='Assembly'){
  const panel=block('Interactive 3D Assembly'),host=document.createElement('div');host.className='asm-host';host.innerHTML='<div class="asm-lazy"><img alt="Skygarden 1 model" src="research/assembly/fallback.webp" loading="lazy"><button type="button">Load interactive 3D</button></div>';panel.append(host);
- let io;const open=()=>{if(host.dataset.start)return;host.dataset.start='1';io?.disconnect();import('./research/assembly/assembly-viewer.js').then(m=>{if(host.isConnected)m.mountAssembly(host)}).catch(error=>{console.error(error);if(host.isConnected)host.textContent='3D 모델을 불러오지 못했어. 원본 조립 도면은 아래에서 볼 수 있어.'})};
+ let io;const open=()=>{if(host.dataset.start)return;host.dataset.start='1';io?.disconnect();import('./research/assembly/assembly-viewer.js?v=sam1').then(m=>{if(host.isConnected)m.mountAssembly(host)}).catch(error=>{console.error(error);if(host.isConnected)host.textContent='3D 모델을 불러오지 못했어. 원본 조립 도면은 아래에서 볼 수 있어.'})};
  host.querySelector('button').onclick=open;if('IntersectionObserver' in window){io=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))open()},{rootMargin:'160px'});io.observe(host)}
  }
  const docs=(state.refs||[]).filter(([t,u])=>typeof t==='string'&&t.startsWith(label+' · ')&&safeRef(u));
@@ -1189,6 +1189,11 @@ function renderDetail(reader,obj,furniture,d,capture){
  if(sam){
  const dr=gallery('Drawings',samDrawings.map(x=>({src:x.src,caption:'SAMPEI '+x.name+'　H ≈ '+x.height+' mm　/　Reach ≈ '+x.reach+' mm',page:samPdf})));
  dr.insertAdjacentHTML('beforeend','<p>제조사 도면의 높이와 상단 수평 치수. 화면에 표시되는 도면의 축척은 모델마다 다릅니다.</p>');
+ }
+ if(sam&&!capture){
+ const panel=block('Interactive 3D Assembly'),host=document.createElement('div');host.className='asm-host';host.dataset.model='sampei';host.innerHTML='<div class="asm-lazy"><img alt="SAMPEI 290" src="sam0.jpg" loading="lazy"><button type="button">Load interactive 3D</button></div>';panel.append(host);
+ let io;const open=()=>{if(host.dataset.start)return;host.dataset.start='1';io?.disconnect();import('./research/assembly/assembly-viewer.js?v=sam1').then(m=>{if(host.isConnected)m.mountAssembly(host)}).catch(error=>{console.error(error);if(host.isConnected)host.textContent='3D 모델을 불러오지 못했어. 위의 제조사 도면을 참고해 줘.'})};
+ host.querySelector('button').onclick=open;if('IntersectionObserver' in window){io=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))open()},{rootMargin:'160px'});io.observe(host)}
  }
  if(!sam&&(capture||state.images.some(p=>p.section==='Drawings')))gallery('Drawings',[]);
  const section=sam?gallery('Details',[pic('sampei-02.webp','Stem & head'),pic('sampei-08.webp','Head & direction')]):gallery('Details',[]);

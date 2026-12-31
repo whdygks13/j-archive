@@ -42,7 +42,7 @@ class CanvasAssemblyRenderer {
 }
 const lightVec=new THREE.Vector3(-.4,.7,1).normalize();
 export async function mountAssembly(el){
- const sam=el.dataset.model==='sampei',labels=sam?{"BASE": ["Steel base", "공식 도면 폭 450 mm. 두께는 추정."], "JOINT": ["Pivot joint", "316L 스테인리스 조인트. 외형 재구성."], "EST_PIN": ["Pivot pin", "내부 회전축의 체결 방식과 치수 추정."], "SLEEVE": ["Stem sleeve", "받침과 지지대를 잇는 하부 슬리브."], "STEM": ["Fibreglass stem", "공식 290 도면을 참고해 휨과 테이퍼를 근사했어."], "NECK": ["Head joint", "사진을 참고한 헤드 방향 조절부."], "EST_SCREW": ["Hinge screw", "헤드 조절 나사의 길이와 규격 추정."], "HEAD": ["Light housing", "원통형 헤드 사진을 바탕으로 재구성."], "EST_BOARD": ["LED board", "LED 기판의 위치와 두께는 추정."], "OPTIC": ["Optical diffuser", "하부 발광면 사진을 참고한 형상."], "TRIM": ["Radial grille", "하부 방사형 그릴. 핀 개수와 단면은 추정."], "CORD": ["Power cord", "바닥 전선 경로는 예시."], "DIMMER": ["Floor dimmer", "전선에 연결한 조광 스위치."]}:skyLabels,order=Object.keys(labels);
+ const angle=el.dataset.model==='angle90',sam=angle||el.dataset.model==='sampei',labels=angle?{"BASE": ["Base cover", "도장 외피. 판매 사례의 받침 지름 약 180 mm를 기준으로 잡았어."], "WEIGHT": ["Base weight", "조립도에 분리되어 있는 받침 내부 무게추. 두께 추정."], "PAD": ["Bottom pad", "받침 하부 보호층. 조립도 첫 단계 참고."], "FORK": ["Base fork", "양쪽 판 사이에 하부 고정축을 둔 포크."], "ANCHOR": ["Lower spring anchor", "세 스프링의 아래쪽 고리가 함께 걸리는 가로축."], "LINK": ["Lower linkage", "양쪽 짧은 링크가 앞쪽 암과 하부 기구를 연결해."], "REAR": ["Rear hanger", "중앙 스프링을 거는 뒤쪽 고정부."], "SPRING0": ["Outer spring A", "하단 공통 축과 상단 걸림점 사이의 인장 스프링. 권수와 선경은 추정."], "SPRING1": ["Centre spring", "하단 공통 축과 상단 걸림점 사이의 인장 스프링. 권수와 선경은 추정."], "SPRING2": ["Outer spring B", "하단 공통 축과 상단 걸림점 사이의 인장 스프링. 권수와 선경은 추정."], "ARM_FRONT": ["Front arms", "나란한 두 부재가 하부 링크에서 중앙 관절까지 이어져."], "ARM_BACK": ["Back arm", "상단의 나일론 연결부와 맞물리는 하부 암."], "ELBOW": ["Nylon centre joint", "나일론 부품으로 뒤쪽 암과 상부 암을 정렬해. 제조사는 교체용 3D 프린트 부품을 제공해."], "EST_AXLE": ["Pivot hardware", "중앙 회전축과 양끝 캡의 길이와 형상은 추정."], "ARM_TOP": ["Upper arm", "헤드와 중앙 관절을 잇는 암. 사진 속 자세를 기준으로 구성했어."], "BALL": ["Shade swivel", "헤드 방향을 조절하는 나일론 회전 연결부."], "SHADE": ["Flared shade", "판매 사례의 개구부 지름 약 145 mm. 곡면은 제품 사진을 따라 근사했어."], "HOLDER": ["Lamp holder", "조립도 6번의 램프 홀더 위치를 참고했어."], "EST_BULB": ["Bulb", "교체식 전구의 외형 예시. 소켓 규격과 전구 종류는 미확인."], "LOOP": ["Cable loops", "관절이 움직일 때 여유를 주는 배선 구간만 표시했어."]}:sam?{"BASE": ["Steel base", "공식 도면 폭 450 mm. 두께는 추정."], "JOINT": ["Pivot joint", "316L 스테인리스 조인트. 외형 재구성."], "EST_PIN": ["Pivot pin", "내부 회전축의 체결 방식과 치수 추정."], "SLEEVE": ["Stem sleeve", "받침과 지지대를 잇는 하부 슬리브."], "STEM": ["Fibreglass stem", "공식 290 도면을 참고해 휨과 테이퍼를 근사했어."], "NECK": ["Head joint", "사진을 참고한 헤드 방향 조절부."], "EST_SCREW": ["Hinge screw", "헤드 조절 나사의 길이와 규격 추정."], "HEAD": ["Light housing", "원통형 헤드 사진을 바탕으로 재구성."], "EST_BOARD": ["LED board", "LED 기판의 위치와 두께는 추정."], "OPTIC": ["Optical diffuser", "하부 발광면 사진을 참고한 형상."], "TRIM": ["Radial grille", "하부 방사형 그릴. 핀 개수와 단면은 추정."], "CORD": ["Power cord", "바닥 전선 경로는 예시."], "DIMMER": ["Floor dimmer", "전선에 연결한 조광 스위치."]}:skyLabels,order=Object.keys(labels);
  if(el.dataset.loaded)return;el.dataset.loaded='true';
  el.innerHTML='<div class="asm-body"><div class="asm-stage"><div class="asm-canvas" role="img" aria-label="회전 및 분해 가능한 Skygarden 1 3D 모델"></div><div class="asm-status" role="status">3D 모델 불러오는 중…</div><div class="asm-view-buttons"><button type="button" data-action="reset">Reset view</button><button type="button" data-action="below">Underside</button></div></div><div class="asm-side"><div class="asm-slider"><div><label for="asm-explode">Explode</label><output>0%</output></div><input id="asm-explode" type="range" min="0" max="100" value="0"><div class="asm-slider-end"><button type="button" data-action="assembled">Assembled</button><button type="button" data-action="exploded">Exploded</button></div></div><div class="asm-options"><label><input type="checkbox" data-toggle="shell" checked> Outer dome</label><label><input type="checkbox" data-toggle="liner" checked> Plaster lining</label><label><input type="checkbox" data-toggle="estimated" checked> Estimated parts</label></div><div class="asm-selection" aria-live="polite"><span>Parts</span><div class="asm-selected-name">Select a part</div><p>부품을 클릭하면 세부 정보를 볼 수 있어.</p><div class="asm-actions"><button type="button" data-action="focus" disabled>Focus part</button><button type="button" data-action="isolate" disabled>Isolate</button></div></div><div class="asm-list" aria-label="부품 목록"></div></div></div><div class="asm-foot"><p>Official CAD 14 · Estimated 7 · 도면 연구용 모델. 제조사 CAD는 축약된 케이블을 포함하며, 배치·추정 부품의 사양은 실측과 다를 수 있어. 석고 부조는 원본 텍스처를 사용했어.</p><a href="'+source+'" target="_blank" rel="noopener">Flos official CAD and drawings ↗</a></div>';
  const q=s=>el.querySelector(s), status=q('.asm-status'), box=q('.asm-canvas'), slider=q('input[type=range]');
@@ -51,6 +51,12 @@ export async function mountAssembly(el){
  q('.asm-foot p').textContent='SAMPEI 290 · H ≈ 2,600 mm · 받침 Ø 450 mm. 제조사 치수도와 사진으로 재구성한 연구 모델이야. Study는 외형 참고, Est.는 내부 구조 추정이야. 휨과 분해 방향은 설명용이야.';
  const link=q('.asm-foot a');link.href='https://www.davidegroppi.com/en/product/sampei-p727';link.textContent='Davide Groppi · SAMPEI ↗';
  q('.asm-options').innerHTML='<label><input type="checkbox" data-toggle="shell" checked> Head housing</label><label><input type="checkbox" data-toggle="liner" checked> Cord & dimmer</label><label><input type="checkbox" data-toggle="estimated" checked> Estimated parts</label>';
+ }
+ if(angle){
+ box.setAttribute('aria-label','Model 90 · 회전 및 분해 가능한 연구 모델');
+ q('.asm-foot p').textContent='Model 90 · 1973–1985　Study는 조립도와 사진을 참고한 재구성, Est.는 추정 부품입니다. 형상과 분해 간격은 설명용이며 실제 작동 범위나 스프링 장력을 나타내지 않습니다.';
+ const link=q('.asm-foot a');link.href='https://support.anglepoise.com/hc/en-gb/articles/360015148877-How-to-repair-or-find-spares-for-my-Anglepoise-Model-90-1973-1985';link.textContent='Anglepoise · Assembly instructions ↗';
+ q('.asm-options').innerHTML='<label><input type="checkbox" data-toggle="shell" checked> Shade</label><label><input type="checkbox" data-toggle="liner" checked> Cable loops</label><label><input type="checkbox" data-toggle="estimated" checked> Estimated parts</label>';
  }
  let renderer,controls,scene,model,camera,draco,observer,clean;
  try{
@@ -63,7 +69,7 @@ export async function mountAssembly(el){
   controls.addEventListener('change',render);
   const resize=()=>{if(!el.isConnected)return;const w=Math.max(1,box.clientWidth),h=Math.max(1,box.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render()};observer=new ResizeObserver(resize);observer.observe(box);resize();
   draco=new DRACOLoader().setDecoderPath(new URL('draco/',assetBase).href);draco.setDecoderConfig({type:'wasm'});
-  const gltf=await new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL(sam?'sampei-web.glb':'skygarden-web.glb',assetBase).href);
+  const gltf=await new GLTFLoader().setDRACOLoader(draco).loadAsync(new URL(angle?'angle90-web.glb':sam?'sampei-web.glb':'skygarden-web.glb',assetBase).href);
   if(!el.isConnected){renderer.dispose();draco.dispose();observer.disconnect();return}
   model=gltf.scene;scene.add(model);
   const parts=order.map(name=>{const obj=model.getObjectByName(name);if(!obj)return null;const mats=[];obj.traverse(mesh=>{if(mesh.isMesh){mesh.material=mesh.material.clone();mats.push(mesh.material);mesh.userData.partName=name;mesh.material.side=THREE.DoubleSide}});return {name,obj,mats,base:obj.position.clone(),label:labels[name][0],note:labels[name][1],estimated:obj.userData.origin==='Estimated',dy:Number(obj.userData.dz)||0,dx:Number(obj.userData.dx)||0}}).filter(Boolean);
@@ -87,7 +93,7 @@ export async function mountAssembly(el){
   }
   function applyVisibility(){
    const shell=q('[data-toggle=shell]').checked,liner=q('[data-toggle=liner]').checked,estimated=q('[data-toggle=estimated]').checked;
-   parts.forEach(p=>{p.obj.visible=(!isolated||p===selected)&&(shell||!(sam?['HEAD']:['CUPOLA_EXT_1','CUPOLA_EXT_INT']).includes(p.name))&&(liner||!(sam?['CORD','DIMMER']:['INTERNAL_REFLECTOR']).includes(p.name))&&(estimated||!p.estimated)});
+   parts.forEach(p=>{p.obj.visible=(!isolated||p===selected)&&(shell||!(angle?['SHADE']:sam?['HEAD']:['CUPOLA_EXT_1','CUPOLA_EXT_INT']).includes(p.name))&&(liner||!(angle?['LOOP']:sam?['CORD','DIMMER']:['INTERNAL_REFLECTOR']).includes(p.name))&&(estimated||!p.estimated)});
    q('[data-action=isolate]').textContent=isolated?'Show all':'Isolate';render()
   }
   for(const p of parts){
@@ -100,15 +106,18 @@ export async function mountAssembly(el){
   slider.addEventListener('input',()=>explode(slider.value,true));
   q('[data-action=assembled]').onclick=()=>{isolated=false;applyVisibility();explode(0,true)};
   q('[data-action=exploded]').onclick=()=>{isolated=false;applyVisibility();explode(100,true)};
-  q('[data-action=reset]').onclick=()=>fit(undefined,new THREE.Vector3(sam?.15:1,sam?.09:.32,1.7).normalize());
+  q('[data-action=reset]').onclick=()=>fit(undefined,new THREE.Vector3(angle?1.1:sam?.15:1,angle?.46:sam?.09:.32,1.7).normalize());
   q('[data-action=below]').onclick=()=>fit(undefined,new THREE.Vector3(.65,-1.8,1).normalize());
   q('[data-action=focus]').onclick=()=>{if(selected){if(!selected.obj.visible){isolated=false;q('[data-toggle=shell]').checked=q('[data-toggle=liner]').checked=q('[data-toggle=estimated]').checked=true;applyVisibility()}fit([selected],new THREE.Vector3(1,.35,1.6).normalize())}};
   q('[data-action=isolate]').onclick=()=>{if(!selected)return;isolated=!isolated;if(isolated){q('[data-toggle=shell]').checked=q('[data-toggle=liner]').checked=q('[data-toggle=estimated]').checked=true}applyVisibility();fit()};
   el.querySelectorAll('[data-toggle]').forEach(a=>a.onchange=applyVisibility);
+  if(angle){
+  const btn=document.createElement('button');btn.textContent='Spring detail';btn.type='button';btn.onclick=()=>{isolated=false;applyVisibility();explode(0);select(parts.find(p=>p.name==='SPRING1'));fit(parts.filter(p=>/^SPRING|^ANCHOR|^LINK|^REAR/.test(p.name)),new THREE.Vector3(-1,.17,.34).normalize())};q('.asm-view-buttons').append(btn);
+  }
   let down;const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
   renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
   renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(parts.filter(p=>p.obj.visible).map(p=>p.obj),true).find(h=>h.object.userData.partName);if(hit)select(parts.find(p=>p.name===hit.object.userData.partName))});
-  status.hidden=true;el.dataset.ready='true';explode(0);fit(undefined,new THREE.Vector3(sam?.15:1,sam?.09:.35,1.7).normalize());resize();
+  status.hidden=true;el.dataset.ready='true';explode(0);fit(undefined,new THREE.Vector3(angle?1.1:sam?.15:1,angle?.46:sam?.09:.35,1.7).normalize());resize();
   clean=new MutationObserver(()=>{if(!el.isConnected){clean.disconnect();observer.disconnect();controls.dispose();draco.dispose();scene.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){for(const m of Array.isArray(x.material)?x.material:[x.material]){if(m.map)m.map.dispose();m.dispose()}}});renderer.dispose()}});clean.observe(document.body,{childList:true,subtree:true});
  }catch(e){console.error('Skygarden assembly',e);status.textContent='3D 모델을 열지 못했어. 브라우저의 WebGL 지원 또는 인터넷 연결을 확인해 줘.';if(renderer)renderer.dispose();if(draco)draco.dispose();if(observer)observer.disconnect();q('.asm-view-buttons').hidden=true}
 }

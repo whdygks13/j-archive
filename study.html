@@ -533,7 +533,7 @@ const samDrawings=[
 ].map(([name,height,reach,note],i)=>({name,height,reach,note,src:'sam'+(i+1)+'.svg',title:'SAMPEI '+name+' · Davide Groppi',flux:i===3?'1,859 / 1,943':'1,795 / 1,890'}));
 const objects=[
  {key:'lamp',title:'Anglepoise 1227',by:'George Carwardine · 1935',type:'Desk lamp',src:'lamp.webp',url:'https://commons.wikimedia.org/wiki/File:Anglepoise1227.jpg',note:'관절을 몇 번 꺾어도 갓은 원하는 높이에 머문다. 손을 놓는 순간에 비로소 드러나는 균형.',process:[['Arm','갓을 움직일 때 팔의 각도와 받침에서 갓까지의 수평 거리가 함께 바뀐다.'],['Balance','스프링의 장력이 팔과 갓의 무게를 지탱한다. 받침 쪽의 짧은 움직임이 팔 끝에서 얼마나 커지는지 따라가 보자.']],links:[['Anglepoise · Original 1227',originalLamp],['Spring kit · 1227','https://www.anglepoise.com/product/original-1227-spring-kit/']]},
- {key:'joint',title:'Anglepoise 90',by:'Anglepoise · Model 90',type:'Spring detail',src:'joint.webp',url:'https://commons.wikimedia.org/wiki/File:Anglepoise_90_close_up_springs.jpg',note:'조명에서 빛을 내는 부분을 지우고 스프링만 본다. 힘이 걸리는 방향이 그대로 선이 된다.',process:[['Spring','스프링 양 끝이 걸리는 위치를 따라가면 힘이 작용하는 방향이 보인다.'],['Connection','사진은 Model 90의 접합부다. 1227과 비교할 때는 배치만 살펴보고 부품의 호환 여부는 제조사 자료에서 확인한다.']],links:[['Anglepoise · Spring set',spareSpring]]},
+ {key:'joint',title:'Anglepoise 90',by:'Anglepoise · 1973–1985',type:'Desk lamp',src:'joint.webp',url:'https://commons.wikimedia.org/wiki/File:Anglepoise_90_close_up_springs.jpg',note:'조명에서 빛을 내는 부분을 지우고 스프링만 본다. 힘이 걸리는 방향이 그대로 선이 된다.',process:[['Spring','스프링 양 끝이 걸리는 위치를 따라가면 힘이 작용하는 방향이 보인다.'],['Connection','사진은 Model 90의 접합부다. 1227과 비교할 때는 배치만 살펴보고 부품의 호환 여부는 제조사 자료에서 확인한다.']],links:[['Anglepoise · Model 90 / Parts & assembly','https://support.anglepoise.com/hc/en-gb/articles/360015148877-How-to-repair-or-find-spares-for-my-Anglepoise-Model-90-1973-1985'],['Anglepoise · Product timeline','https://www.anglepoise.com/about-us/product-timeline/'],['Vintage Matters · Model 90 / Reference dimensions','https://vintagematters.co.uk/product/vintage-orange-anglepoise-table-lamp-copy/']]},
  {key:'sam',title:'SAMPEI',by:'Enzo Calabrese & Davide Groppi · 2011',type:'Floor lamp',src:'sam0.jpg',url:'https://www.davidegroppi.com/en/product/sampei-p727',note:'바닥 한 점에서 출발한 가느다란 선이 멀리 떨어진 자리에 빛을 놓는다.',process:[['Base','네 모델 모두 강철 받침의 폭은 450mm다.'],['Joint','받침 쪽 조인트는 연마한 AISI 316L 스테인리스다. 기술서에는 내부 고정 방식과 회전 범위가 표시되지 않았다.'],['Stem','유리섬유 지지대는 낚싯대처럼 길이를 따라 휘어진다. 끝에는 직접광을 내는 LED 모듈이 달린다.']],links:[['Davide Groppi · Technical sheet ↗ PDF',samPdf]]}
 ];
 const objectPath=()=>location.hash==='#objects'||location.hash.startsWith('#objects/');
@@ -1168,7 +1168,7 @@ function renderDetail(reader,obj,furniture,d,capture){
  for(const label of entrySections(state)){
  if(!capture&&location.hash==='#new-skygarden'&&label==='Assembly'){
  const panel=block('Interactive 3D Assembly'),host=document.createElement('div');host.className='asm-host';host.innerHTML='<div class="asm-lazy"><img alt="Skygarden 1 model" src="research/assembly/fallback.webp" loading="lazy"><button type="button">Load interactive 3D</button></div>';panel.append(host);
- let io;const open=()=>{if(host.dataset.start)return;host.dataset.start='1';io?.disconnect();import('./research/assembly/assembly-viewer.js?v=sam1').then(m=>{if(host.isConnected)m.mountAssembly(host)}).catch(error=>{console.error(error);if(host.isConnected)host.textContent='3D 모델을 불러오지 못했어. 원본 조립 도면은 아래에서 볼 수 있어.'})};
+ let io;const open=()=>{if(host.dataset.start)return;host.dataset.start='1';io?.disconnect();import('./research/assembly/assembly-viewer.js?v=a90').then(m=>{if(host.isConnected)m.mountAssembly(host)}).catch(error=>{console.error(error);if(host.isConnected)host.textContent='3D 모델을 불러오지 못했어. 원본 조립 도면은 아래에서 볼 수 있어.'})};
  host.querySelector('button').onclick=open;if('IntersectionObserver' in window){io=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))open()},{rootMargin:'160px'});io.observe(host)}
  }
  const docs=(state.refs||[]).filter(([t,u])=>typeof t==='string'&&t.startsWith(label+' · ')&&safeRef(u));
@@ -1184,20 +1184,23 @@ function renderDetail(reader,obj,furniture,d,capture){
  const sam=obj.key==='sam',pic=(src,caption)=>({src,caption,page:obj.url});
  reader.innerHTML='<div class="intro"><div><h1>'+escaped(obj.title)+'</h1><div class="muted">'+escaped(obj.by)+'<br>'+obj.type+'</div></div></div><div class="jump"><a href="#objects">← Objects</a></div>';
  const photos=[pic(obj.src,obj.title+' · '+(sam?'Davide Groppi':'Wikimedia Commons'))];
+ const a90=obj.key==='joint',ap=(id,caption)=>({src:'research/assembly/'+id,caption:caption+' · © Anglepoise',page:'https://support.anglepoise.com/hc/en-gb/articles/360015148877-How-to-repair-or-find-spares-for-my-Anglepoise-Model-90-1973-1985'});
+ if(a90)photos.unshift(ap('17679478293777.jpg','Model 90 · 1973–1985'));
  if(sam)photos.push(pic('sampei-05.webp','Table & base'),pic('sampei-03.webp','In situ'));
  const g=gallery('Photographs',photos),note=document.createElement('p');note.textContent=detailNote(state,'감상 초안　'+obj.note);g.append(note);
  if(sam){
  const dr=gallery('Drawings',samDrawings.map(x=>({src:x.src,caption:'SAMPEI '+x.name+'　H ≈ '+x.height+' mm　/　Reach ≈ '+x.reach+' mm',page:samPdf})));
  dr.insertAdjacentHTML('beforeend','<p>제조사 도면의 높이와 상단 수평 치수. 화면에 표시되는 도면의 축척은 모델마다 다릅니다.</p>');
  }
- if(sam&&!capture){
- const panel=block('Interactive 3D Assembly'),host=document.createElement('div');host.className='asm-host';host.dataset.model='sampei';host.innerHTML='<div class="asm-lazy"><img alt="SAMPEI 290" src="sam0.jpg" loading="lazy"><button type="button">Load interactive 3D</button></div>';panel.append(host);
- let io;const open=()=>{if(host.dataset.start)return;host.dataset.start='1';io?.disconnect();import('./research/assembly/assembly-viewer.js?v=sam1').then(m=>{if(host.isConnected)m.mountAssembly(host)}).catch(error=>{console.error(error);if(host.isConnected)host.textContent='3D 모델을 불러오지 못했어. 위의 제조사 도면을 참고해 줘.'})};
+ if(a90)gallery('Drawings',[ap('360018786297.jpg','Parts · 부품 구성'),ap('360018838258.jpg','Assembly 01–06 · 받침과 포크'),ap('360018786277.jpg','Assembly 07–10 · 헤드와 스프링')]);
+ if((sam||a90)&&!capture){
+ const panel=block('Interactive 3D Assembly'),host=document.createElement('div');host.className='asm-host';host.dataset.model=a90?'angle90':'sampei';host.innerHTML='<div class="asm-lazy"><img alt="SAMPEI 290" src="sam0.jpg" loading="lazy"><button type="button">Load interactive 3D</button></div>';if(a90){host.querySelector('img').src='research/assembly/17679478293777.jpg';host.querySelector('img').alt='Anglepoise Model 90'}panel.append(host);
+ let io;const open=()=>{if(host.dataset.start)return;host.dataset.start='1';io?.disconnect();import('./research/assembly/assembly-viewer.js?v=a90').then(m=>{if(host.isConnected)m.mountAssembly(host)}).catch(error=>{console.error(error);if(host.isConnected)host.textContent='3D 모델을 불러오지 못했어. 위의 제조사 도면을 참고해 줘.'})};
  host.querySelector('button').onclick=open;if('IntersectionObserver' in window){io=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))open()},{rootMargin:'160px'});io.observe(host)}
  }
- if(!sam&&(capture||state.images.some(p=>p.section==='Drawings')))gallery('Drawings',[]);
- const section=sam?gallery('Details',[pic('sampei-02.webp','Stem & head'),pic('sampei-08.webp','Head & direction')]):gallery('Details',[]);
- section.insertAdjacentHTML('beforeend','<div class="stages">'+obj.process.map(([title,note])=>'<div>'+title+'<p>'+note+'</p></div>').join('')+'</div>');
+ if(!sam&&!a90&&(capture||state.images.some(p=>p.section==='Drawings')))gallery('Drawings',[]);
+ const section=a90?gallery('Details',[{src:obj.src,caption:'Model 90 · Spring anchors · Wikimedia Commons',page:obj.url},ap('26934031162641.png','Linkage · 하부 링크'),ap('19456011691921.png','Centre joint · 중앙 관절'),ap('19456004479761.png','Swivel · 헤드 연결부')]):sam?gallery('Details',[pic('sampei-02.webp','Stem & head'),pic('sampei-08.webp','Head & direction')]):gallery('Details',[]);
+ section.insertAdjacentHTML('beforeend','<div class="stages">'+(a90?[['Spring anchors','세 스프링은 아래쪽 가로축을 공유한다. 위쪽에서는 바깥 두 개와 가운데 하나가 서로 다른 지점에 걸린다.'],['Centre joint','뒤쪽 암 끝의 나일론 연결부가 상부 암과 맞물린다. 제조사는 이 부품이 손상되면 교체할 수 있도록 3D 프린팅 부품을 제공한다.'],['Shade swivel','갓의 방향을 바꾸는 볼 조인트에도 나일론을 썼다. 오래된 제품에서 이 부품이 손상되는 사례를 제조사 수리 안내에서 확인할 수 있다.']]:obj.process).map(([title,note])=>'<div>'+title+'<p>'+note+'</p></div>').join('')+'</div>');
  if(capture)return;
  references();
  const related=block('Related');related.insertAdjacentHTML('beforeend','<div class="stages">'+objects.filter(x=>x!==obj).map(x=>'<a class="recommend" href="#objects/'+x.key+'"><img loading="lazy" alt="" src="'+x.src+'">'+escaped(x.title)+' ↗<br><small>'+x.type+'</small></a>').join('')+'</div>');

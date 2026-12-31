@@ -164,6 +164,30 @@ body:has(#feed:not([hidden])) header .global a{font-size:13px}
 #feed .homeChairs a,#feed .feedObjects a{width:37%;font-size:11px}
 #feed .volume{min-width:29px}
 }
+
+.measuredShelf{--mm:clamp(.65px,.085vw,.96px);padding-top:36px;gap:3px;min-height:calc(var(--mm)*340 + 36px);align-items:flex-end;overflow-x:auto}
+.realVolume{display:block;position:relative;flex:0 0 auto;width:calc(var(--t)*var(--mm));height:calc(var(--h)*var(--mm));border:0;padding:0;background:#f5f5f5;transition:width .35s,transform .22s;overflow:hidden}
+.realVolume img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;transition:opacity .2s}
+.realVolume .realCover{opacity:0}
+.realVolume.showCover{width:calc(var(--w)*var(--mm))}
+.realVolume.showCover .realSpine{opacity:0}
+.realVolume.showCover .realCover{opacity:1}
+.realVolume:hover,.realVolume:focus-visible{transform:translateY(-7px)}
+.realVolume:focus-visible{outline:1px solid #555;outline-offset:3px}
+.bookMeasure{font-size:11px;color:#999;margin-top:15px;line-height:1.8}
+.standBook{margin-left:18px;text-decoration:underline;text-underline-offset:4px;font-size:12px}
+.pendingBooks{border-top:1px solid #ddd;margin:75px 0 36px;padding-top:20px}
+.pendingBooks h2{font-weight:400;font-size:15px;margin:0 0 25px}
+.pendingBooks h2 small{font-size:10px;color:#999}
+.pendingGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:40px 28px}
+.pendingGrid a{display:block;min-width:0}
+.pendingGrid figure{height:120px;margin:0 0 12px;display:flex;justify-content:center;align-items:end}
+.pendingGrid img{max-width:100%;max-height:100%;object-fit:contain}
+.pendingGrid article{font-size:12px;line-height:1.45;text-transform:none}
+.pendingGrid footer{font-size:11px;color:#888;margin-top:4px}
+@media(max-width:720px){.measuredShelf{--mm:.68px}.pendingGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:25px 14px}.pendingGrid figure{height:100px}.pendingBooks{margin-top:45px}}
+@media(prefers-reduced-motion:reduce){.realVolume,.realVolume img{transition:none}}
+
 </style></head><body>
 <header><a onclick="if(location.hash==='#home')scrollTo(0,0)" href="#home">SECOND IMPRESSIONS<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
@@ -250,6 +274,12 @@ function furnitureIndex(){
 }
 
 const bookIds=["04718793-4971-43da-8e9f-402e62edbe7a", "34160f1c-4433-4cff-ab84-965db8260e71", "35598ae1-f50a-49cb-96d3-836dc17b3df3", "395dc5cc-fee5-47d4-b904-d151c09cfc29", "3a472a70-e3ae-4dd4-af9f-7b02e3148bc7", "5993f992-db31-46df-a0a7-045ef8d82aea", "6764b1aa-b52e-4877-bd0a-15535bdcf5f4", "7f982ad4-3939-4159-ad5b-401f20c32819", "8f83bc99-f187-4e76-a440-bb0a3262b7a5", "be648b93-0eaa-41ef-bc2b-c2a03c16587a", "c594b4de-0acc-40b1-8eeb-ca44c9564bba", "c6948ec3-d65e-4927-acd5-562ceb322bc1", "cd122c09-3234-4cdd-afda-29ff27eb5c6a", "d6a9c590-7ca1-41d1-bf0b-acb0fcee3533", "e32bc625-86ed-46ca-9fee-295d23c4710e", "e360bd7e-9426-400c-8fdf-adc35a3744bb", "fcc8147e-6268-407b-a05d-71e862347542"];
+const spineData={
+"5993f992-db31-46df-a0a7-045ef8d82aea":{h:340,w:240,t:43,src:"research/pawson-spine.webp",source:"https://www.johnpawson.com/works/john-pawson-1995-2022?object=true",sizeSource:"https://mghbook.com/products/el-croquis-127158recent-john-pawson-1995-2022"},
+"395dc5cc-fee5-47d4-b904-d151c09cfc29":{h:210,w:130,t:27,src:"research/park-spine.webp",source:"https://sema.seoul.go.kr/semaaa/front/book/view.do?bkId=1828"},
+"7f982ad4-3939-4159-ad5b-401f20c32819":{h:297,w:228,t:34,src:"research/wgnb-spine.webp",source:"https://annexprojects.com/products/kor-wgnb-another-kind-of-harmony"}
+};
+let standingCovers=new Set();
 const palette=['#e9c7ce','#e4e1df','#222222','#183b54','#f6f4ef','#aeaeac','#606063','#eeeae5','#abc5e9','#faf9f5','#ff8765','#d8dfcd','#e3e2e0','#afa99e','#646565','#242525','#dcdcdc'];
 const bookArea=q('#library'),isBooks=()=>/^#(?:books|exhibitions|talks)(?:\/|$)/.test(location.hash);
 let libraryRows,bookLoading=false,selectedBook=0,bookMode='Shelf';
@@ -289,7 +319,7 @@ function ingestBooks(data){
  const v=index.get(id);
  if(!v||v.private===true||v.public===false||v.published===false||v.visibility==='private'||v.status==='draft')return [];
  const d=recordItem('e',id,v);
- const kind=eventKeys[id]||'books';return [{...d,n,kind,href:'#'+kind+'/'+encodeURIComponent(id),cover:d.photos[0]?.src}];
+ const kind=eventKeys[id]||'books';return [{...d,n,kind,href:'#'+kind+'/'+encodeURIComponent(id),cover:d.photos[0]?.src,spine:spineData[id]}];
  });libraryRows=collect(bookIds);events=collect(Object.keys(eventKeys));
 }
 async function readBooks(){
@@ -316,6 +346,7 @@ function bookView(){
  if(index>=0){
  selectedBook=index;const b=libraryRows[index];q('nav').hidden=true;document.title=b.title+' · SECOND IMPRESSIONS';
  bookArea.innerHTML='<div id="bookPage"><button class="view" aria-label="표지 확대"></button><div><a href="#books">← Books</a><h1>'+escaped(b.title)+'</h1><footer>'+escaped(b.author)+'</footer><p>'+escaped(b.note)+'</p>'+(b.source?'<a href="'+escaped(b.source)+'" rel="noopener" target="_blank">Source ↗</a>':'')+'<a href="'+libraryRows[(index+1)%libraryRows.length].href+'">Next book →</a></div></div>';
+ if(b.spine){const sp=b.spine;const p=document.createElement('p');p.className='bookMeasure';p.textContent='H '+sp.h+' · W '+sp.w+' · T ≈ '+sp.t+' mm (두께 추정)';q('#bookPage > div').append(p)}
  const btn=q('#bookPage button');btn.append(coverOf(b));btn.onclick=()=>{if(b.cover)enlarge([{src:b.cover,caption:b.title}],0)};scrollTo(0,0);return
  }
  q('#count').textContent=libraryRows.length;
@@ -326,28 +357,38 @@ function bookView(){
  q('aside').hidden=bookMode!=='Cover';grid.hidden=false;grid.className=bookMode==='Cover'?'covers':'bookIndex';grid.replaceChildren();
  libraryRows.forEach((b,i)=>{const a=document.createElement('a');a.href=b.href;a.innerHTML=(bookMode==='Cover'?'<figure></figure>':'<small>'+num(i)+'</small>')+'<article>'+escaped(b.title)+'</article><footer>'+escaped(b.author)+'</footer>';if(bookMode==='Cover')a.querySelector('figure').append(coverOf(b));grid.append(a)});layout();return
  }
- bookArea.innerHTML='<div class="shelf" role="group" aria-label="책장"></div><div id="selection"><div><div id="pager"><button aria-label="이전 책">←</button><small></small><button aria-label="다음 책">→</button></div><h1></h1><footer></footer></div><div><p></p><a>Read more ↗</a></div></div><div id="bookHint">책등은 대표 이미지의 색과 제목으로 구성한 시안입니다. 높이와 두께는 실제 판형과 다릅니다.</div>';
- const shelf=q('.shelf'),reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- let timer,settle;
- function select(i,center=false){
- clearTimeout(timer);clearTimeout(settle);selectedBook=(i+libraryRows.length)%libraryRows.length;const b=libraryRows[selectedBook];
- Array.from(shelf.children).forEach((node,j)=>node.setAttribute('aria-expanded',String(j===selectedBook)));
- q('#pager small').textContent=num(selectedBook)+' / '+libraryRows.length;q('#selection h1').textContent=b.title;q('#selection footer').textContent=b.author;
- q('#selection p').textContent=Array.from(b.note).slice(0,165).join('')+(Array.from(b.note).length>165?'…':'');q('#selection a').href=b.href;
- if(center&&shelf.scrollWidth>shelf.clientWidth)settle=setTimeout(()=>{const node=shelf.children[selectedBook];if(node?.isConnected)node.scrollIntoView({block:'nearest',inline:'center',behavior:reduced?'instant':'smooth'})},reduced?0:410)
+ const shelfRows=libraryRows.filter(b=>b.spine);
+ const remaining=libraryRows.filter(b=>!b.spine);
+ bookArea.innerHTML='<div class="shelf measuredShelf" role="group" aria-label="실제 축척 책장"></div><div id="selection"><div><div id="pager"><button aria-label="이전 책">←</button><small></small><button aria-label="다음 책">→</button></div><h1></h1><footer></footer><div class="bookMeasure"></div></div><div><p></p><a>Read more ↗</a><button class="standBook">Show cover</button></div></div><div id="bookHint">책등 원본 사진 · 동일 축척 · 높이/폭은 출판 규격, 두께는 사진에서 추정.</div><div class="pendingBooks"></div>';
+ const shelf=q('.shelf');
+ const pending=q('.pendingBooks');
+ if(remaining.length){
+ pending.innerHTML='<h2>Cover archive <small>'+remaining.length+'</small></h2><div class="pendingGrid"></div>';
+ remaining.forEach(b=>{const a=document.createElement('a');a.href=b.href;a.innerHTML='<figure></figure><article>'+escaped(b.title)+'</article><footer>'+escaped(b.author)+'</footer>';a.querySelector('figure').append(coverOf(b));pending.querySelector('.pendingGrid').append(a)})
  }
- libraryRows.forEach((b,i)=>{
- const btn=document.createElement('button'),img=coverOf(b);btn.className=b.cover?'volume':'volume noCover';btn.setAttribute('aria-label',b.title);btn.setAttribute('aria-controls','selection');
- btn.style.setProperty('--paper',palette[b.n]);btn.style.setProperty('--ink',[2,3,6,14,15].includes(b.n)?'#fff':'#242424');btn.style.setProperty('--high',String(.8+(b.n*7%11)*.018));btn.style.setProperty('--ratio','.73');
- btn.innerHTML='<span class="binding"><b>'+escaped(b.title)+'</b><i>'+num(i)+'</i></span>';img.className='jacket';img.alt='';
- function ratio(){if(img.naturalHeight)btn.style.setProperty('--ratio',Math.min(1.5,img.naturalWidth/img.naturalHeight)+'')}
- img.onload=ratio;ratio();btn.append(img);shelf.append(btn);
- btn.onpointerenter=e=>{if(e.pointerType==='mouse'&&selectedBook!==i){clearTimeout(timer);timer=setTimeout(()=>select(i),95)}};
+ if(!shelfRows.length){q('#selection').hidden=true;return}
+ let timer;
+ function select(i,center=false){
+ clearTimeout(timer);selectedBook=(i+shelfRows.length)%shelfRows.length;const b=shelfRows[selectedBook];
+ Array.from(shelf.children).forEach((node,j)=>node.setAttribute('aria-current',String(j===selectedBook)));
+ q('#pager small').textContent=num(selectedBook)+' / '+shelfRows.length;q('#selection h1').textContent=b.title;q('#selection footer').textContent=b.author;
+ q('.bookMeasure').innerHTML='H '+b.spine.h+' · W '+b.spine.w+' · T ≈ '+b.spine.t+' mm　<a href="'+escaped(b.spine.sizeSource||b.spine.source)+'" target="_blank" rel="noopener">Size source ↗</a>';
+ q('#selection p').textContent=Array.from(b.note).slice(0,165).join('')+(Array.from(b.note).length>165?'…':'');q('#selection > div:last-child > a').href=b.href;
+ const stand=q('.standBook');stand.textContent=standingCovers.has(b.href)?'Show spine':'Show cover';stand.disabled=!b.cover;stand.onclick=()=>{if(standingCovers.has(b.href))standingCovers.delete(b.href);else standingCovers.add(b.href);shelf.children[selectedBook].classList.toggle('showCover',standingCovers.has(b.href));select(selectedBook,true)};
+ if(center&&shelf.scrollWidth>shelf.clientWidth)shelf.children[selectedBook]?.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})
+ }
+ shelfRows.forEach((b,i)=>{
+ const btn=document.createElement('button'),img=coverOf(b),sp=b.spine;btn.className='realVolume'+(standingCovers.has(b.href)?' showCover':'');btn.setAttribute('aria-label',b.title);btn.setAttribute('aria-controls','selection');
+ btn.style.setProperty('--h',sp.h+'');btn.style.setProperty('--w',sp.w+'');btn.style.setProperty('--t',sp.t+'');
+ const spine=document.createElement('img');spine.src=sp.src;spine.alt='';spine.className='realSpine';img.className='realCover';img.alt='';btn.append(spine,img);shelf.append(btn);
+ btn.onpointerenter=e=>{if(e.pointerType==='mouse'){clearTimeout(timer);timer=setTimeout(()=>select(i),70)}};
  btn.onpointerleave=()=>clearTimeout(timer);
- btn.onclick=()=>{if(i===selectedBook)location.hash=b.href;else select(i,true)};
+ btn.onfocus=()=>select(i);
+ btn.onclick=()=>{location.hash=b.href};
  btn.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(i+(e.key==='ArrowRight'?1:-1),true);shelf.children[selectedBook].focus({preventScroll:true})}}
  });
- q('#pager button').onclick=()=>select(selectedBook-1,true);q('#pager button:last-child').onclick=()=>select(selectedBook+1,true);select(selectedBook,true)
+ q('#pager button').onclick=()=>select(selectedBook-1,true);q('#pager button:last-child').onclick=()=>select(selectedBook+1,true);select(selectedBook%shelfRows.length,false)
+
 }
 
 let liveMap,atlasRun=0,libPromise;

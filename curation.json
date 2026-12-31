@@ -107,6 +107,48 @@
         "caption": "Double-skin façade · Kati Türschmann",
         "section": "Details",
         "page": "https://www.baunetzwissen.de/glas/objekte/kultur/staatsbibliothek-unter-den-linden-in-berlin-3352547"
+      },
+      {
+        "src": "research/stabi-longitudinal.webp",
+        "caption": "Longitudinal section · HG Merz · Bauwelt 4/2013 p.15",
+        "section": "Drawings",
+        "page": "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=1"
+      },
+      {
+        "src": "research/stabi-plan-2.webp",
+        "caption": "2. Buchgeschoss · Bauwelt p.20",
+        "section": "Drawings",
+        "page": "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=4"
+      },
+      {
+        "src": "research/stabi-plan-4.webp",
+        "caption": "4. Buchgeschoss · Bauwelt p.20",
+        "section": "Drawings",
+        "page": "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=4"
+      },
+      {
+        "src": "research/stabi-plan-7.webp",
+        "caption": "7. Buchgeschoss · Bauwelt p.21",
+        "section": "Drawings",
+        "page": "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=4"
+      },
+      {
+        "src": "research/stabi-plan-10.webp",
+        "caption": "10. Buchgeschoss · Bauwelt p.21",
+        "section": "Drawings",
+        "page": "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=4"
+      },
+      {
+        "src": "research/stabi-basement-2.webp",
+        "caption": "2. Untergeschoss · Bauwelt p.22",
+        "section": "Drawings",
+        "page": "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=5"
+      },
+      {
+        "src": "research/stabi-construction-2006.webp",
+        "caption": "Foundation works · 2006 · Bauwelt p.22",
+        "section": "Details",
+        "page": "https://www.bauwelt.de/dl/796523/bw_2013_4_0014-0025.pdf#page=5"
       }
     ],
     "sections": {
@@ -156,6 +198,9 @@
           },
           "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58f6958e57b688fe.jpg": {
             "comment": "이중 유리 외피 사이에 유지관리 통로가 있다. 구조 설계사는 철제 연결부를 통한 골조와 외피의 결합을 설명한다. 내부 접합 상세도는 미확인."
+          },
+          "research/stabi-construction-2006.webp": {
+            "comment": "기존 건물에 둘러싸인 좁은 중정에서 이루어진 지하 시공. 이후 프리캐스트 골조가 이 안에 조립된다."
           }
         },
         "order": [
@@ -163,12 +208,43 @@
           "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58eef012eb9d26bc.jpg",
           "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/b920680e53602b5d.jpg",
           "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/7149266a6a69b567.jpg",
-          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58f6958e57b688fe.jpg"
+          "https://www.baunetzwissen.de/imgs/1/6/0/2/3/1/9/58f6958e57b688fe.jpg",
+          "research/stabi-construction-2006.webp"
+        ]
+      },
+      "Drawings": {
+        "items": {
+          "research/stabi-longitudinal.webp": {
+            "comment": "검은 선의 기존 구조와 청색의 신설 구간을 한 단면에서 비교한다. 열람실과 지하 보존서고의 위치를 확인할 수 있다."
+          },
+          "research/stabi-plan-2.webp": {
+            "comment": "기존 중정과 진입 공간, 지상 저층의 프로그램 배치."
+          },
+          "research/stabi-plan-4.webp": {
+            "comment": "Rara 열람실과 각 영역의 동선, 도면 번호 범례 포함."
+          },
+          "research/stabi-plan-7.webp": {
+            "comment": "중앙 일반 열람실의 책상과 서가 배치, 기존 건물과의 관계."
+          },
+          "research/stabi-plan-10.webp": {
+            "comment": "중앙 열람실 상부 보이드와 주변 서고·연구 열람석."
+          },
+          "research/stabi-basement-2.webp": {
+            "comment": "신축 열람실 아래의 지하 보존서고와 기존 건물 외곽. 원문의 도면을 분리해 표시했다."
+          }
+        },
+        "order": [
+          "research/stabi-longitudinal.webp",
+          "research/stabi-plan-2.webp",
+          "research/stabi-plan-4.webp",
+          "research/stabi-plan-7.webp",
+          "research/stabi-plan-10.webp",
+          "research/stabi-basement-2.webp"
         ]
       }
     },
     "cover": "https://merzmerz.de/wp-content/uploads/2023/07/Lesesaal_Totale_einger-1280x874.jpg",
-    "personal": "감상 초안\n주황색 카펫은 여러 층에 둘러싸인 중앙 열람실을 하나의 연속된 장소처럼 보이게 한다. 역사적 건물의 중심축과 새 열람실의 기하학이 이어지는 지점도 흥미롭다. 기존 돔 열람실의 비례를 유리 큐브로 해석한 설계이며, 구조체는 물류 여건 때문에 프리캐스트 콘크리트로 구성하고 특수 매입 부품으로 연결했다(Werner Sobek). 전체 복원은 2019년 준공 인계, 2021년 재개관. 새 열람실은 2013년 개관했다. 구조 접합 시공 상세도는 별도 확인 필요.",
+    "personal": "감상 초안\n주황색 카펫은 여러 층에 둘러싸인 중앙 열람실을 하나의 연속된 장소처럼 보이게 한다. 역사적 건물의 중심축과 새 열람실의 기하학이 이어지는 지점도 흥미롭다. 기존 돔 열람실의 비례를 유리 큐브로 해석한 설계이며, 구조체는 물류 여건 때문에 프리캐스트 콘크리트로 구성하고 특수 매입 부품으로 연결했다(Werner Sobek). 전체 복원은 2019년 준공 인계, 2021년 재개관. 새 열람실은 2013년 개관했다. 구조 접합 시공 상세도는 별도 확인 필요.\n\n제작 기록 — 도서관의 2008년 공사 기록에는 철근콘크리트 프리캐스트 부재 약 400개, 총 2,000톤, 부재를 잇는 용접선 총길이 약 2.8km가 보고되어 있다. 유리 외피나 프리캐스트 매입 부품의 축척 있는 시공 접합 도면은 미확인 상태다.",
     "refs": [
       [
         "Drawings · Longitudinal section · Bauwelt 4/2013 (pp. 14–15)",
@@ -209,7 +285,227 @@
       [
         "Coordinates · GeoNames",
         "https://www.geonames.org/10375725/staatsbibliothek-zu-berlin-haus-unter-den-linden.html"
+      ],
+      [
+        "Details · Precast construction · Bibliotheksmagazin 2008/2 p.89",
+        "https://staatsbibliothek-berlin.de/fileadmin/user_upload/zentrale_Seiten/ueber_uns/Publikationen/Bibliotheksmagazin/Bibliotheksmagazin_2008_2.pdf#page=89"
+      ],
+      [
+        "Details · Lighting concept · Kress & Adams",
+        "https://staatsbibliothek-berlin.de/fileadmin/user_upload/zentrale_Seiten/ueber_uns/Publikationen/Bibliotheksmagazin/Bibliotheksmagazin_2020_2.pdf#page=6"
       ]
     ]
+  },
+  "#new-skygarden": {
+    "category": "Objects",
+    "info": {
+      "title": "Skygarden",
+      "credit": "Marcel Wanders · Flos · 2007",
+      "year": "2007",
+      "structure": "Suspended plaster dome · die-cast aluminium support",
+      "materials": "Plaster · aluminium alloy · opal glass · AISI 304 stainless steel · galvanised steel · PA6"
+    },
+    "images": [
+      {
+        "src": "https://static.marcelwanders.com/assets/images/Flos_Skygarden_5.jpg",
+        "caption": "Black dome · Marcel Wanders",
+        "section": "Photographs",
+        "page": "https://www.marcelwanders.com/work/skygarden"
+      },
+      {
+        "src": "https://static.marcelwanders.com/assets/images/Flos_Skygarden_1.jpg",
+        "caption": "Finish variants · Marcel Wanders",
+        "section": "Photographs",
+        "page": "https://www.marcelwanders.com/work/skygarden"
+      },
+      {
+        "src": "https://static.marcelwanders.com/assets/images/Flos_Skygarden_3.jpg",
+        "caption": "Rusty-brown dome · Marcel Wanders",
+        "section": "Photographs",
+        "page": "https://www.marcelwanders.com/work/skygarden"
+      },
+      {
+        "src": "https://static.marcelwanders.com/assets/images/Flos_Skygarden_2.jpg",
+        "caption": "Illuminated undersides · Marcel Wanders",
+        "section": "Photographs",
+        "page": "https://www.marcelwanders.com/work/skygarden"
+      },
+      {
+        "src": "https://static.marcelwanders.com/assets/images/Flos_Skygarden_4.jpg",
+        "caption": "Plaster relief · underside · Marcel Wanders",
+        "section": "Details",
+        "page": "https://www.marcelwanders.com/work/skygarden"
+      },
+      {
+        "src": "https://static.marcelwanders.com/assets/images/Flos_Skygarden_0.jpg",
+        "caption": "Relief and diffuser · Marcel Wanders",
+        "section": "Details",
+        "page": "https://www.marcelwanders.com/work/skygarden"
+      },
+      {
+        "src": "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0001009/Flos-Pim-Technical_Drawing-Luminaire-Suspension-Skygarden-1.svg",
+        "caption": "Skygarden 1 · Flos original drawing",
+        "section": "Dimensions",
+        "page": "https://professional.flos.com/en/global/product/skygarden-1-f0001009/"
+      },
+      {
+        "src": "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0002009/Flos-Pim-Technical_Drawing-Luminaire-Suspension-Skygarden-2.svg",
+        "caption": "Skygarden 2 · Flos original drawing",
+        "section": "Dimensions",
+        "page": "https://professional.flos.com/en/global/product/skygarden-2-f0002009/"
+      },
+      {
+        "src": "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0001009/F0001009-skygarden-1-flos-boom.svg",
+        "caption": "Skygarden 1 · Flos spare parts exploded drawing",
+        "section": "Drawings",
+        "page": "https://professional.flos.com/en/global/product/skygarden-1-f0001009/"
+      },
+      {
+        "src": "research/sky-install-9.webp",
+        "caption": "Canopy / suspension · figures 3A–3B",
+        "section": "Assembly",
+        "page": "https://flospro.s3.eu-central-1.amazonaws.com/product-assets/FB0DFA2E736AEAC4D1FEE1064793E91C/Mounting_Instruction_SKYGARDEN_1_2_38066.pdf#page=9"
+      },
+      {
+        "src": "research/sky-install-10.webp",
+        "caption": "Suspension and dome · figures 4A–4B",
+        "section": "Joint",
+        "page": "https://flospro.s3.eu-central-1.amazonaws.com/product-assets/FB0DFA2E736AEAC4D1FEE1064793E91C/Mounting_Instruction_SKYGARDEN_1_2_38066.pdf#page=10"
+      },
+      {
+        "src": "research/sky-install-14.webp",
+        "caption": "Diffuser and lamp · figures 5–6",
+        "section": "Assembly",
+        "page": "https://flospro.s3.eu-central-1.amazonaws.com/product-assets/FB0DFA2E736AEAC4D1FEE1064793E91C/Mounting_Instruction_SKYGARDEN_1_2_38066.pdf#page=14"
+      },
+      {
+        "src": "research/sky-install-15.webp",
+        "caption": "Diffuser connection · figures 7–10",
+        "section": "Joint",
+        "page": "https://flospro.s3.eu-central-1.amazonaws.com/product-assets/FB0DFA2E736AEAC4D1FEE1064793E91C/Mounting_Instruction_SKYGARDEN_1_2_38066.pdf#page=15"
+      }
+    ],
+    "sections": {
+      "Photographs": {
+        "items": {
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_5.jpg": {
+            "comment": "닫힌 반구의 외형과 안쪽 장식이 대비된다."
+          },
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_1.jpg": {
+            "comment": "서로 다른 외관 색상."
+          },
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_3.jpg": {
+            "comment": "측면에서 안쪽 부조가 일부 보인다."
+          },
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_2.jpg": {
+            "comment": "아래에서 볼 때 부조에 빛이 닿는 모습."
+          }
+        },
+        "order": [
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_5.jpg",
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_1.jpg",
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_3.jpg",
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_2.jpg"
+        ]
+      },
+      "Details": {
+        "items": {
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_4.jpg": {
+            "comment": "석고 부조의 전체 배열과 중심 디퓨저."
+          },
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_0.jpg": {
+            "comment": "설계사 자체 근접 사진. 석고 장식과 중심 금속 장식의 대비."
+          }
+        },
+        "order": [
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_4.jpg",
+          "https://static.marcelwanders.com/assets/images/Flos_Skygarden_0.jpg"
+        ]
+      },
+      "Dimensions": {
+        "items": {
+          "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0001009/Flos-Pim-Technical_Drawing-Luminaire-Suspension-Skygarden-1.svg": {
+            "comment": "Ø600 mm · 높이 300 mm · 코드 1,700 mm"
+          },
+          "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0002009/Flos-Pim-Technical_Drawing-Luminaire-Suspension-Skygarden-2.svg": {
+            "comment": "Ø900 mm · 높이 450 mm · 코드 1,700 mm"
+          }
+        },
+        "order": [
+          "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0001009/Flos-Pim-Technical_Drawing-Luminaire-Suspension-Skygarden-1.svg",
+          "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0002009/Flos-Pim-Technical_Drawing-Luminaire-Suspension-Skygarden-2.svg"
+        ]
+      },
+      "Drawings": {
+        "items": {
+          "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0001009/F0001009-skygarden-1-flos-boom.svg": {
+            "comment": "01 천장 로즈 조립체, 02 유리 디퓨저 조립체, 03 O-ring 세트. 제조사의 서비스 부품 분해도이며 갓 자체의 제작 분해도는 아니다."
+          }
+        },
+        "order": [
+          "https://dam.flos.net/damflos/products/DECORATIVE/DECORATIVE_SUSPENSION_SKYGARDEN/F0001009/F0001009-skygarden-1-flos-boom.svg"
+        ]
+      },
+      "Assembly": {
+        "items": {
+          "research/sky-install-9.webp": {
+            "comment": "유럽 사양의 현수 부위 설치 도해."
+          },
+          "research/sky-install-14.webp": {
+            "comment": "디퓨저 설치를 설명하는 공식 도해."
+          }
+        },
+        "order": [
+          "research/sky-install-9.webp",
+          "research/sky-install-14.webp"
+        ]
+      },
+      "Joint": {
+        "items": {
+          "research/sky-install-10.webp": {
+            "comment": "현수 부위와 돔 주변 조립 도해. 전기 설치 절차는 원문 참조."
+          },
+          "research/sky-install-15.webp": {
+            "comment": "디퓨저와 조명 본체가 만나는 부품의 공식 설치 도해."
+          }
+        },
+        "order": [
+          "research/sky-install-10.webp",
+          "research/sky-install-15.webp"
+        ]
+      }
+    },
+    "personal": "감상 초안 — 스카이가든 / 마르셀 반더스\n집 천장 석고 장식을 조명 속에 옮긴 발상이다. 멀리서는 기하학적인 반구로 보이고 아래에서 보면 부조의 밀도가 드러난다. 조명을 바라보는 거리와 시선에 따라 장식의 존재가 달라진다.\n\n제작과 접합 — 백색 석고의 성형된 돔을 다이캐스팅 알루미늄 합금 지지부가 받친다. 오팔 유리 디퓨저와 포토에칭·기계 성형된 AISI 304 장식 부품을 사용한다. 천장 고정은 아연도금 강철 부품과 사출 성형 PA6 커버로 구성된다. 석고 몰드 자체의 생산 현장 사진은 미확인이다.\n\n치수 — Skygarden 1 Ø600 × H300 mm, Skygarden 2 Ø900 × H450 mm. 공식 치수 도면의 코드 길이는 두 모델 모두 1,700 mm. 전기 및 천장 설치는 전문가의 제조사 지침 확인이 필요하다.",
+    "refs": [
+      [
+        "Flos · Skygarden 1 F0001009",
+        "https://professional.flos.com/en/global/product/skygarden-1-f0001009/"
+      ],
+      [
+        "Flos · Skygarden 2 F0002009",
+        "https://professional.flos.com/en/global/product/skygarden-2-f0002009/"
+      ],
+      [
+        "Marcel Wanders · Design concept",
+        "https://www.marcelwanders.com/work/skygarden"
+      ],
+      [
+        "Drawings · Skygarden 1 original 2D CAD ZIP (DWG, TIF)",
+        "https://flospro.s3.eu-central-1.amazonaws.com/product-assets/FC18D0881C66E6300F0B4D0E17F8F635/Flos-Pim-2D-Luminaire-Suspension-Skygarden-1.zip"
+      ],
+      [
+        "Drawings · Skygarden 1 original 3D model ZIP (3DM, 3DS, C4D, DXF, FBX, OBJ)",
+        "https://flospro.s3.eu-central-1.amazonaws.com/product-assets/9CA78E34DDF6DF00DAD80F87B1996FF6/Flos-Pim-3D-Luminaire-Suspension-Skygarden-1.zip"
+      ],
+      [
+        "Assembly · Manufacturer mounting instructions (Skygarden 1 & 2)",
+        "https://flospro.s3.eu-central-1.amazonaws.com/product-assets/FB0DFA2E736AEAC4D1FEE1064793E91C/Mounting_Instruction_SKYGARDEN_1_2_38066.pdf"
+      ],
+      [
+        "Dimensions · Product datasheet F0001009",
+        "https://flospro.s3.eu-central-1.amazonaws.com/tech-spec-prod/tech-spec-skygarden-1-f0001009_global-en.pdf"
+      ]
+    ],
+    "cover": "https://static.marcelwanders.com/assets/images/Flos_Skygarden_5.jpg"
   }
 }

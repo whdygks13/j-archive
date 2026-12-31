@@ -604,7 +604,7 @@ function validMetadata(v){
  return (!v.info||v.info.title===undefined||!!v.info.title.trim())&&(!v.refs||v.refs.every(([t,u])=>t.trim()&&safeRef(u)))
 }
 const categories=['Architecture','Furniture','Objects'];
-const entrySections=v=>v.category==='Furniture'?['Photographs','Dimensions','Drawings','Assembly','Joint','Details']:['Photographs','Drawings','Details'];
+const entrySections=v=>['Furniture','Objects'].includes(v.category)?['Photographs','Dimensions','Drawings','Assembly','Joint','Details']:['Photographs','Drawings','Details'];
 const entriesOf=cat=>Object.entries(edits).filter(([key,v])=>key.startsWith('#new-')&&v.category===cat);
 function visibleMedia(v,label){return displayItems(v,label,[]).filter(p=>!p.hidden)}
 function lead(v){

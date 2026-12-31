@@ -169,6 +169,7 @@ body:has(#feed:not([hidden])) header .global a{font-size:13px}
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
 <p id="status" role="status">건축 기록을 불러오는 중…</p><div id="feed" hidden></div><main></main><div id="searchArea" hidden><div class="queryLine"><input type="search" id="archiveQuery" aria-label="아카이브 전체 검색" placeholder="Title, designer, place…" autocomplete="off"><button id="resetQuery">Reset</button></div><div id="scopes"></div><div id="searchMsg" style="color:#777;font-size:13px;margin-bottom:16px" role="status"></div><div id="hits"></div></div><div hidden id="visitMenu"></div><div id="atlas" hidden></div><div id="library" hidden></div><div hidden id="reader"></div><dialog aria-label="Enlarged image"><button aria-label="Close">×</button><button aria-label="Previous">←</button><img referrerpolicy="no-referrer"><button aria-label="Next">→</button><div></div></dialog>
 <script src="records.js"></script>
+<script src="audit.js"></script>
 <script>
 const cats={A:'Architecture',E:'Exhibitions'},q=s=>document.querySelector(s),grid=q('main'),modes=['Photo','Plan','Section','Drawing','Detail','Model'],indexed={"3801416276": "Plan", "3127955809": "Plan", "3164940090": "Plan", "1012738142": "Plan", "98634391": "Plan", "2247730446": "Plan", "1909700179": "Plan", "3926293086": "Plan", "2286317403": "Plan", "2513667139": "Plan", "4248428633": "Plan", "542475495": "Plan", "1704955529": "Plan", "3660336266": "Plan", "3467734136": "Plan", "2992682331": "Plan", "297561087": "Plan", "2412061127": "Plan", "860745744": "Plan", "2746595553": "Plan", "1282378746": "Plan", "2713493931": "Plan", "2001560444": "Plan", "1757495355": "Section", "730630799": "Section", "2677198668": "Section", "3898676451": "Section", "2454239651": "Section", "3631758505": "Section", "1078661969": "Section", "94203989": "Section", "140009529": "Section", "2211134363": "Section", "1502245947": "Section", "1555679964": "Section", "992120453": "Section", "810342958": "Section", "2070122668": "Section", "1634669440": "Section", "936668240": "Section", "2260529863": "Model", "4177310475": "Model", "1365051446": "Model"};
 let rows=[],mode='Photo',cols=3;
@@ -634,7 +635,7 @@ function extraCards(cat,part,boxes=true){
 function curate(){
  const box=document.createElement('div');
  box.innerHTML=`<style>#curate{margin:30px auto 80px;max-width:800px;font:14px/1.7 system-ui}#curate :is(select,textarea,input,button){font:inherit;background:white;border:1px solid #ddd;padding:8px;color:#222;max-width:100%}#curate button{cursor:pointer}#curate textarea{display:block;width:100%;box-sizing:border-box;margin:14px 0}#curate #drop{padding:30px 12px;border:1px dashed #999;text-align:center;margin:18px 0}#curate img{width:100px;height:85px;object-fit:contain;vertical-align:middle}#curate .line{padding:10px 0;border-bottom:1px solid #ddd;display:flex;align-items:center;flex-wrap:wrap;gap:6px}#curate #out{background:#222;color:white}#curate a{text-decoration:underline}</style>
- <h2>Edit works</h2><style>#curate fieldset{border:0;padding:0;margin:24px 0;min-width:0}#curate .line img{width:clamp(90px,17vw,180px);height:125px}#curate .line button{padding:4px 8px}#curate #work{max-width:100%}#curate #target{border:0;color:#a43e26}#curate small{color:#777}</style><style>#curate #newForm{border-block:1px solid #ddd;padding:18px 0;margin:12px 0}#curate #newForm input{width:100%;box-sizing:border-box;margin:9px 0}#curate #newForm button,#curate #addNew{background:#252525;color:white}#curate #pinMap{height:300px;margin:10px 0}#curate #pinMap button{padding:0}#curate #coords{width:245px}#curate #newStatus{color:#a43e26}</style>
+ <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px"><h2>Edit works</h2><a href="./study.html?audit#home">Archive Audit ↗</a></div><style>#curate fieldset{border:0;padding:0;margin:24px 0;min-width:0}#curate .line img{width:clamp(90px,17vw,180px);height:125px}#curate .line button{padding:4px 8px}#curate #work{max-width:100%}#curate #target{border:0;color:#a43e26}#curate small{color:#777}</style><style>#curate #newForm{border-block:1px solid #ddd;padding:18px 0;margin:12px 0}#curate #newForm input{width:100%;box-sizing:border-box;margin:9px 0}#curate #newForm button,#curate #addNew{background:#252525;color:white}#curate #pinMap{height:300px;margin:10px 0}#curate #pinMap button{padding:0}#curate #coords{width:245px}#curate #newStatus{color:#a43e26}</style>
  <button id="addNew">＋ New Entry</button>
  <div id="newForm" hidden><select aria-label="분야" id="kind"><option>Architecture</option><option>Furniture</option><option>Objects</option></select><input maxlength="300" id="newTitle" placeholder="작품명 · 원제"><button id="begin">편집 시작</button>　<small>Save & Publish를 눌러야 공개돼.</small><div id="newStatus" role="status"></div></div>
  <div style="margin:12px 0"></div><select id="work"></select> <button id="feat">Set as Featured</button>
@@ -654,6 +655,9 @@ function curate(){
  const el=id=>box.querySelector('#'+id), work=el('work'), stack=el('stack'), msg=t=>el('msg').textContent=t;
  const blobs=localPhotos;let dirty=false,working=false;
  const all=picks.flat();all.forEach(x=>work.add(new Option(x[0]+' / '+(custom(x[3]).info?.title||x[1]),x[3])));
+ const auditParams=new URLSearchParams(location.search),requestedWork=auditParams.get('work');
+ if(all.some(x=>x[3]===requestedWork))work.value=requestedWork;
+ let initialPart=work.value===requestedWork?auditParams.get('part'):null;
  const entry=()=>edits[work.value]??={images:[]};
  const drafts=new Set();
  let pinMap=null,pinMarker=null;
@@ -803,7 +807,12 @@ function curate(){
  const v=edits[key]||{images:[]};
  el('memo').value=detailNote(v,defaultNote)||'';
  for(const k of Object.keys(source))section.add(new Option(k,k));
- el('parts').disabled=false;ready=true;paint()
+ const jumpTo=initialPart;initialPart=null;
+ if(jumpTo&&Object.hasOwn(source,jumpTo))section.value=jumpTo;
+ el('parts').disabled=false;ready=true;paint();
+ if(jumpTo==='Notes')el('memo').scrollIntoView({block:'center'});
+ else if(jumpTo==='References'){const detail=el('linkRows').closest('details');detail.open=true;detail.scrollIntoView({block:'center'})}
+ else if(jumpTo&&Object.hasOwn(source,jumpTo))section.scrollIntoView({block:'center'});
  }catch(e){stack.textContent='자료를 불러오지 못했어. 다시 불러오기를 눌러줘.';msg('불러오기 실패 · '+x[1])}
  }
  el('retry').onclick=loadWork;
@@ -975,6 +984,7 @@ function homeView(){
  document.title='SECOND IMPRESSIONS — John Jo';
  for(const el of [grid,reader,bookArea,searchArea,q('nav'),q('#status')])el.hidden=true;
  home.hidden=false;
+ if(new URLSearchParams(location.search).has('audit')){openArchiveAudit();return}
  if(home.childElementCount){if(q('#curate')){scrollTo(0,0);q('#pinMap')?.dispatchEvent(new Event('resized'))}return;}
  const feature='<div class="feature"><div id="storyVisual"></div><div class="featureCopy"><small>Selected　/　01</small><h1><a id="storyName"></a></h1><p id="storyNote"></p><div id="storySteps"></div></div></div>';
  home.innerHTML=feature+
@@ -1100,6 +1110,7 @@ function renderDetail(reader,obj,furniture,d,capture){
  if(!sam&&(capture||state.images.some(p=>p.section==='Drawings')))gallery('Drawings',[]);
  const section=sam?gallery('Details',[pic('sampei-02.webp','Stem & head'),pic('sampei-08.webp','Head & direction')]):gallery('Details',[]);
  section.insertAdjacentHTML('beforeend','<div class="stages">'+obj.process.map(([title,note])=>'<div>'+title+'<p>'+note+'</p></div>').join('')+'</div>');
+ if(capture)return;
  references();
  const related=block('Related');related.insertAdjacentHTML('beforeend','<div class="stages">'+objects.filter(x=>x!==obj).map(x=>'<a class="recommend" href="#objects/'+x.key+'"><img loading="lazy" alt="" src="'+x.src+'">'+escaped(x.title)+' ↗<br><small>'+x.type+'</small></a>').join('')+'</div>');
  if(!capture)scrollTo(0,0);return
@@ -1121,7 +1132,7 @@ function renderDetail(reader,obj,furniture,d,capture){
  text(dim,({egg:'깊이는 등받이 기울기에 따른 범위다.',swan:'기본형 3320 기준.',red:'Cassina 635 01 기준.'})[key]||'Knoll의 인치 표기를 밀리미터로 환산해 반올림했다.');
  if(file)text(gallery('Drawings',[model('axon','Axonometric'),model('explode','Exploded view')]),'Knoll '+file+' 모델의 축측도와 분해 렌더. 제품 치수는 제조사 도면을 기준으로 한다.');
  if(!file&&(capture||state.images.some(p=>p.section==='Drawings')))gallery('Drawings',[]);
- const process=file?gallery('Assembly',[model('frame','01　Frame'),model('support',bar?'02　Leather straps':'02　Slings'),model('study',bar?'03　Cushions':'03　Wassily Chair')]):block('Construction');
+ const process=file?gallery('Assembly',[model('frame','01　Frame'),model('support',bar?'02　Leather straps':'02　Slings'),model('study',bar?'03　Cushions':'03　Wassily Chair')]):(state.images.some(p=>p.section==='Assembly')?gallery('Assembly',[]):block('Construction'));
  if(file)text(process,'모델의 부품을 나누어 지지 관계를 살펴본 순서다.');
  const stages=document.createElement('div');stages.className='stages';
  stages.innerHTML=m.stages.map(([k,v])=>'<div>'+escaped(k)+'<p>'+escaped(v)+'</p></div>').join('');process.append(stages);
@@ -1129,7 +1140,9 @@ function renderDetail(reader,obj,furniture,d,capture){
  let analysis=process;
  if(file)analysis=gallery('Joint',[model('jointcovered',bar?'쿠션을 올린 상태':'팔걸이 띠를 씌운 상태'),model('joint',bar?'쿠션 아래 가로대와 가죽 띠':'띠 아래 강관'),model(bar?'cross':'detail',bar?'프레임 교차부':'팔걸이 곡선')]);
  else if(joint)analysis=gallery('Joint',[photo(joint,'Frame · 1stDibs',m.ref[1])]);
+ else if(state.images.some(p=>p.section==='Joint'))analysis=gallery('Joint',[]);
  text(analysis,m.reading);text(analysis,m.limit);
+ if(capture){capture.Assembly??=[];capture.Joint??=[];return}
  references();
  const same=chairs.filter(c=>c[2]===designer&&c[0]!==key);
  if(same.length||m.more){

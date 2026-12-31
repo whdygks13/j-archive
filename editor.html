@@ -13,7 +13,7 @@ main{padding:6vh 0}h1{font-size:clamp(42px,7vw,72px);margin-bottom:24px}
 #note{color:#864326;max-width:100%}input,select,textarea{display:block;background:white;border:1px solid #ddd;padding:11px;width:100%;box-sizing:border-box;font:15px/1.6 system-ui;color:#222;border-radius:0}label{display:block;margin:14px 0 6px;color:#525252;font-size:13px}fieldset{border:none;padding:0;margin:0;min-width:0}button{font-size:14px;padding:9px 17px}#logout,#export{background:white;color:#555;border:1px solid #ddd}#desk:not([hidden]){display:grid;grid-template-columns:1fr 2fr;gap:6%}aside{min-width:0}textarea{resize:vertical}.off{color:#777}#feedback{font-size:14px;color:#85441e}#view{text-decoration:underline}
 @media(max-width:650px){#desk:not([hidden]){display:block}main{padding:32px 0}aside{padding-bottom:12px;border-bottom:1px solid #ccc}}
 </style>
-<h1>Editor</h1><p><a href="./study.html?curate#home" style="text-decoration:underline">Photos & Notes ↗　사진 붙여넣기 · 감상 · 대표작</a><br><small>사진 편집기에서 Google 로그인 후 Save & Publish를 눌러. 아래 로그인은 기존 기록용이야.</small></p><button id="login" disabled>Google로 로그인</button>
+<h1>Editor</h1><p><a href="./study.html?audit#home" style="text-decoration:underline">Archive Audit ↗　자료 누락 점검</a></p><p><a href="./study.html?curate#home" style="text-decoration:underline">Photos & Notes ↗　사진 붙여넣기 · 감상 · 대표작</a><br><small>사진 편집기에서 Google 로그인 후 Save & Publish를 눌러. 아래 로그인은 기존 기록용이야.</small></p><button id="login" disabled>Google로 로그인</button>
 <button hidden id="logout">Sign out</button> <button hidden id="export">Export records ↓</button>
 <p role="status" id="note">로그인 준비 중…</p>
 <section hidden id="desk"><aside>
@@ -70,13 +70,13 @@ function options(id){
  for(const [key,row] of data)record.add(new Option(row.field1||key,key));
  fill(id);
 }
-async function load(code){
+async function load(code,requestedId=''){
  lock(true);
  try{
   const snap=await getDocsFromServer(collection(db,'archive_'+code));
   data=new Map(snap.docs.map(d=>[d.id,d.data()]));realm=code;category.value=code;
-  $('view').href='/?collection='+code;options('');$('desk').hidden=false;
-  $('note').textContent='Owner · '+data.size+' records';
+  $('view').href='/?collection='+code;options(data.has(requestedId)?requestedId:'');$('desk').hidden=false;
+  $('note').textContent='Owner · '+data.size+' records'+(requestedId&&!data.has(requestedId)?' · 요청한 기록을 찾지 못했어.':'');
  }catch(e){category.value=realm;$('note').textContent=friendly(e)}
  finally{lock(false)}
 }
@@ -156,7 +156,8 @@ $('login').onclick=async()=>{
   if(!locked)throw Error('소유자 권한 설정 대기 중이야.');
   await getDocFromServer(doc(db,'_oman_access',user.uid));
   $('login').hidden=true;$('logout').hidden=false;$('export').hidden=false;
-  await load('a');
+  const params=new URLSearchParams(location.search),code=params.get('collection');
+  await load(names.includes('archive_'+code)?code:'a',params.get('record')||'');
  }catch(e){await signOut(auth);$('note').textContent=friendly(e)}
  finally{$('login').disabled=false}
 };

@@ -1093,7 +1093,12 @@ function renderDetail(reader,obj,furniture,d,capture){
  const preview=new URLSearchParams(location.search).has('curate'),back=preview?'#home':state.category==='Architecture'?'#':'#'+state.category.toLowerCase();
  document.title=meta.title+' · SECOND IMPRESSIONS';
  reader.innerHTML='<div class="intro"><div><h1>'+escaped(meta.title)+'</h1><div class="muted">'+escaped(meta.credit||'')+'</div></div></div><div class="jump"><a href="'+back+'">← '+(preview?'편집기로 돌아가기':state.category)+'</a></div>';
- for(const label of entrySections(state))if(visibleMedia(state,label).length)gallery(label,[]);
+ for(const label of entrySections(state)){
+ const docs=(state.refs||[]).filter(([t,u])=>typeof t==='string'&&t.startsWith(label+' · ')&&safeRef(u));
+ if(!visibleMedia(state,label).length&&!docs.length)continue;
+ const panel=gallery(label,[]);
+ for(const [t,u] of docs){const a=document.createElement('a');a.className='ref';a.href=safeRef(u);a.target='_blank';a.rel='noopener noreferrer';a.textContent=t.slice(label.length+3)+' ↗';panel.append(a)}
+ }
  if(state.personal){const p=document.createElement('p');p.style.whiteSpace='pre-wrap';p.textContent=state.personal;block('Notes').append(p)}
  references();scrollTo(0,0);return
  }

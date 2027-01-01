@@ -538,14 +538,17 @@ const objects=[
 , {key:'taliesin2',title:'TALIESIN 2',by:'Frank Lloyd Wright · YAMAGIWA',type:'Floor lamp',src:'research/assembly/tal-product.webp',url:'https://www.yamagiwa.co.jp/products/322s7501/',note:'기둥 가까이에서는 나무 상자가 전구를 가린다. 한 걸음 물러서면 판과 판 사이에 남은 빛이 층층이 보인다.',process:[['Origin','위스콘신 탈리아센 극장의 펜던트 조명에서 출발한 구성이다. 라이트는 이 스탠드를 자신의 서재에도 두었다.'],['Shade A','기둥의 홈에 차광판을 밀어 넣는다. 끼우는 방향에 따라 상자 위나 아래로 판이 돌출되어 빛을 받는 면이 달라진다.'],['Shade B','옆면을 감싼 상자가 전구를 가린다. 위아래로 열린 틈을 따라 인접한 판에 빛이 닿는다.']],links:[['Specification · PDF',talDoc(4)],['Assembly manual · PDF',talDoc(5)],['Elevation · DWG',talDoc(6)],['Elevation · DXF',talDoc(7)],['Revit · RFA',talDoc(13)]]}
 ];
 function talDoc(i){return 'https://www.yamagiwa.co.jp/api/document?post=60416&type='+i}
+const hiddenObjects=new Set(['lamp','joint']);
+const publicObjects=()=>objects.filter(o=>!hiddenObjects.has(o.key));
 const objectPath=()=>location.hash==='#objects'||location.hash.startsWith('#objects/');
 let om='Grid';
 function objectList(){
  reader.hidden=true;reader.replaceChildren();grid.hidden=q('nav').hidden=false;grid.replaceChildren();q('section').replaceChildren();q('#status').hidden=true;
- document.title='Objects · SECOND IMPRESSIONS';q('#label').textContent='Objects';q('#count').textContent=objects.length;
+ document.title='Objects · SECOND IMPRESSIONS';q('#label').textContent='Objects';q('#count').textContent=publicObjects().length;
  const boxes=om==='Grid';grid.className=boxes?'objectGrid':'bookIndex';q('aside').hidden=!boxes;
  for(const name of ['Grid','Index']){const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(name===om));b.onclick=()=>{om=name;objectList()};q('section').append(b)}
- objects.forEach((o,i)=>{
+ publicObjects().forEach(o=>{
+ const i=objects.indexOf(o);
  const a=document.createElement('a');a.href='#objects/'+o.key;
  a.innerHTML=(boxes?'<figure><img alt="" src="'+o.src+'"><small>O.'+num(i)+'</small>'+(o.key==='sam'?'<img class="altView" alt="" src="sampei-05.webp">':'')+'</figure>':'<small>O.'+num(i)+'</small>')+'<article>'+escaped(o.title)+'<div class="evBy">'+o.type+'</div></article><footer>'+escaped(o.by)+'</footer>';
  grid.append(a)
@@ -578,7 +581,7 @@ function searchEntries(){
  for(const d of rows){if(d.added)continue;const r=d.supplement||{};put('Architecture',r.title||d.title,r.credit||d.author,archLink(d),d.photos[0]?.src,[d.info,d.title,d.author,r.kind,r.theme,r.memo,d.note])}
  for(const [key,t,by] of chairs){const m=chairInfo[key];put('Furniture',t,by,chairLink(key),'photos-'+key+'.webp',[m.id,m.brand,m.reading,m.note,...m.stages.flat()])}
  for(const d of [...(events||[]),...(libraryRows||[])])put(d.kind[0].toUpperCase()+d.kind.slice(1),d.title,d.author,d.href,d.cover,[d.info,d.note])
- for(const d of objects)put('Objects',d.title,d.by,'#objects/'+d.key,d.src,[d.type,d.note,...d.process.flat()])
+ for(const d of publicObjects())put('Objects',d.title,d.by,'#objects/'+d.key,d.src,[d.type,d.note,...d.process.flat()])
  return result
 }
 function searchResults(){
@@ -981,7 +984,7 @@ const tension=['Reliance Controls Factory','Barcelona Chair','SAMPEI'].map((t,i)
 async function loadPicks(){
  try{
  const res=await fetch('./featured.txt',{cache:'no-cache'});
- if(res.ok){const names=(featuredBase=await res.text()).split(/\r?\n/);tension.forEach((x,i)=>tension[i]=pickFor(i,names[i])||x)}
+ if(res.ok){const names=(featuredBase=await res.text()).split(/\r?\n/);tension.forEach((x,i)=>{const p=pickFor(i,names[i]);if(p&&!(i===2&&hiddenObjects.has(p[3].split('/').pop())))tension[i]=p})}
  }catch{}
  featureAt(storyAt);
  if(new URLSearchParams(location.search).has('curate')){
@@ -1055,6 +1058,13 @@ function feedRecords(){
  });
  if(libraryRows.length)show(libraryRows[0],0)
 }
+const homeArchitecture=[["c2770262-cdcc-4cf3-9097-b793b305d0ba","https://firebasestorage.googleapis.com/v0/b/j-archive-450f8.firebasestorage.app/o/archive_images%2Fa%2Fc03313ad-0e26-4fd3-9f61-1a0254bbcf50_image.png?alt=media&token=35737188-1828-442c-8b7f-6560eab1a19c","Cultural Center of Viana do Castelo"],["c2e2613a-93e8-477e-83c0-2659bb3abadd","https://firebasestorage.googleapis.com/v0/b/j-archive-450f8.firebasestorage.app/o/archive_images%2Fa%2F46b9fe8c-e7a5-4214-ba06-572be65c0c2e_image.png?alt=media&token=5aeee5ab-ae1a-49ee-99ec-dc4c242b5989","Auditorium A · Robinson Factory"]];
+function architectureFeed(){
+ return '<div class="pairing">'+homeArchitecture.map(([id,src,title])=>{
+ const url='#architecture/entry-a-'+id,v=custom(url),cover=v.images.find(x=>x.src===v.cover);
+ return '<a href="'+url+'"><img loading="lazy" referrerpolicy="no-referrer" src="'+escaped(cover?.src||src)+'" alt="'+escaped(v.info?.title||title)+'">'+escaped(v.info?.title||title)+' ↗</a>'
+ }).join('')+'</div>'
+}
 function homeView(){
  document.title='SECOND IMPRESSIONS — John Jo';
  for(const el of [grid,reader,bookArea,searchArea,q('nav'),q('#status')])el.hidden=true;
@@ -1063,7 +1073,7 @@ function homeView(){
  if(home.childElementCount){if(q('#curate')){scrollTo(0,0);q('#pinMap')?.dispatchEvent(new Event('resized'))}return;}
  const feature='<div class="feature"><div id="storyVisual"></div><div class="featureCopy"><small>Selected　/　01</small><h1><a id="storyName"></a></h1><p id="storyNote"></p><div id="storySteps"></div></div></div>';
  home.innerHTML=feature+
- feedBlock('Architecture','','<div class="pairing"><a href="#architecture/entry-a-c60b73c8-47f4-4352-ba54-989e88173ff6"><img loading="lazy" src="masp.webp" alt="">'+escaped(custom("#architecture/entry-a-c60b73c8-47f4-4352-ba54-989e88173ff6").info?.title||"MASP")+' ↗</a><a href="#sendai"><img loading="lazy" src="sendai.webp" alt="">'+escaped(custom("#sendai").info?.title||"Sendai Mediatheque")+' ↗</a></div>','<a href="#map">Map ↗</a>')+
+ feedBlock('Architecture','',architectureFeed(),'<a href="#map">Map ↗</a>')+
  feedBlock('Furniture','furniture','<div class="chairs homeChairs"></div>','<small>Scale　/　mm</small>')+
  feedBlock('Exhibitions','exhibitions','<div class="feedEvents" id="eventHome">Loading…</div>')+
  feedBlock('Books','books','<div class="shelf" id="homeShelf"></div><a id="feedBookLabel"></a>','<small>책등 디자인 시안</small>')+
@@ -1075,7 +1085,7 @@ function homeView(){
  for(const [key,title,,, ,H,,top,bottom,x,h] of chairs){
  const u=100*H/((bottom-top)*1300),a=document.createElement('a');a.href=chairLink(key);a.innerHTML='<figure class="scaled"><img loading="lazy" alt="" src="photos-'+key+'.webp" style="height:'+h*u+'%;left:'+(50-x*u)+'%;bottom:'+(-(h-bottom)*u)+'%"></figure>'+escaped(title)+'<small>H '+H+'</small>';q('.homeChairs').append(a)
  }
- objects.forEach(o=>{const a=document.createElement('a');a.href='#objects/'+o.key;a.innerHTML='<figure><img loading="lazy" src="'+o.src+'" alt="">'+(o.key==='sam'?'<img loading="lazy" class="altView" src="sampei-05.webp" alt="">':'')+'</figure>'+escaped(o.title)+'<small>'+o.type+'</small>';q('.feedObjects').append(a)});
+ publicObjects().forEach(o=>{const a=document.createElement('a');a.href='#objects/'+o.key;a.innerHTML='<figure><img loading="lazy" src="'+o.src+'" alt="">'+(o.key==='sam'?'<img loading="lazy" class="altView" src="sampei-05.webp" alt="">':'')+'</figure>'+escaped(o.title)+'<small>'+o.type+'</small>';q('.feedObjects').append(a)});
  if(!libraryRows)readBooks();else feedRecords()
 }
 
@@ -1105,7 +1115,7 @@ function showProject(){
  if(custom().category){
  reader.hidden=false;grid.hidden=q('nav').hidden=q('#status').hidden=true;renderDetail(reader,null,null,null);return
  }
- const obj=objectPath()&&objects.find(o=>location.hash==='#objects/'+o.key);
+ const obj=objectPath()&&publicObjects().find(o=>location.hash==='#objects/'+o.key);
  if(objectPath()&&!obj){objectList();return}
  if(q('#label').textContent==='Objects'&&!objectPath()&&rows.length&&!isSeat())draw();
  const furniture=currentChair(),d=rows.find(v=>archLink(v)===location.hash),active=!!obj||!!furniture||!!d;
@@ -1209,7 +1219,7 @@ function renderDetail(reader,obj,furniture,d,capture){
  section.insertAdjacentHTML('beforeend','<div class="stages">'+(a90?[['Spring anchors','세 스프링은 아래쪽 가로축을 공유한다. 위쪽에서는 바깥 두 개와 가운데 하나가 서로 다른 지점에 걸린다.'],['Centre joint','뒤쪽 암 끝의 나일론 연결부가 상부 암과 맞물린다. 제조사는 이 부품이 손상되면 교체할 수 있도록 3D 프린팅 부품을 제공한다.'],['Shade swivel','갓의 방향을 바꾸는 볼 조인트에도 나일론을 썼다. 오래된 제품에서 이 부품이 손상되는 사례를 제조사 수리 안내에서 확인할 수 있다.']]:obj.process).map(([title,note])=>'<div>'+title+'<p>'+note+'</p></div>').join('')+'</div>');
  if(capture)return;
  references();
- const related=block('Related');related.insertAdjacentHTML('beforeend','<div class="stages">'+objects.filter(x=>x!==obj).map(x=>'<a class="recommend" href="#objects/'+x.key+'"><img loading="lazy" alt="" src="'+x.src+'">'+escaped(x.title)+' ↗<br><small>'+x.type+'</small></a>').join('')+'</div>');
+ const related=block('Related');related.insertAdjacentHTML('beforeend','<div class="stages">'+publicObjects().filter(x=>x!==obj).map(x=>'<a class="recommend" href="#objects/'+x.key+'"><img loading="lazy" alt="" src="'+x.src+'">'+escaped(x.title)+' ↗<br><small>'+x.type+'</small></a>').join('')+'</div>');
  if(!capture)scrollTo(0,0);return
  }
  if(furniture){

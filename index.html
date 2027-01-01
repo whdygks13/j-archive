@@ -179,9 +179,25 @@ dialog.reader{--top:58px;--gap:20px}
 #light output{font-size:12px}
 }
 </style>
-<link rel="stylesheet" href="cover.css"><body class="cover"><section id="cover"><canvas id="art" tabindex="0" role="button" aria-label="센다이 미디어테크 기호 아트웍 · 클릭하면 아카이브로 이동"></canvas>
+<link rel="stylesheet" href="cover.css"><style>
+@font-face{font-family:Intro;src:url(PretendardVariable.woff2) format('woff2');font-display:swap}
+#cover>:not(.enter){display:none!important}
+#cover button.enter{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;overflow:hidden;color:#111!important;background:#fff;font:600 min(30vw,48svh)/.9 Intro,Arial,sans-serif;letter-spacing:-.075em;text-align:left}
+.enter .af,.enter .end{position:absolute;display:flex;align-items:baseline}
+.enter .af{top:6%;left:4%}
+.enter .end{right:5%;bottom:6%;font-size:.48em;letter-spacing:-.066em;gap:.22em}
+.enter .end>span{display:flex}
+.enter b{font:inherit;display:block;transition:transform .32s;transform-origin:center 75%}
+.enter .between{display:flex;align-items:baseline;justify-content:space-around;position:relative;width:0;opacity:0;font-size:.16em;letter-spacing:0;font-weight:400;transition:width .65s cubic-bezier(.2,.75,.18,1),opacity .3s;overflow:hidden;line-height:1.22}
+.enter .between:after{content:'';position:absolute;bottom:.17em;left:0;width:100%;height:max(1px,.035em);background:currentColor}
+.enter .af:is(:hover,:focus-within) .between,.enter:focus-visible .between{width:47vw;opacity:.46;transition-delay:0s,.12s}
+.enter b:hover{transform:scale(1.07)}
+@media(hover:none){.enter .af .between{width:47vw;opacity:.46}}
+@media(max-aspect-ratio:3/4){.enter .end{font-size:.68em}}
+@media(prefers-reduced-motion:reduce){.enter b,.enter .between{transition:none}}
+</style><body class="cover"><section id="cover"><canvas id="art" tabindex="0" role="button" aria-label="센다이 미디어테크 기호 아트웍 · 클릭하면 아카이브로 이동"></canvas>
 <div class="mast">SECOND IMPRESSIONS</div><span class="person">John Jo</span><div class="plate"><i>Plate 01</i><br>Sendai Mediatheque</div>
-<button class="enter">Enter Archive</button><div class="zoom"><button id="out" aria-label="축소">−</button><button id="resetZoom" aria-label="원래 크기">100%</button><button id="in" aria-label="확대">+</button></div></section><header><a class="logo" href="#Cover"><i>SECOND IMPRESSIONS</i></a><nav id="nav"></nav><button id="find" aria-label="검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg></button></header>
+<button class="enter" aria-label="SECOND IMPRESSIONS · 아카이브 들어가기"><span class="af"><b>A</b><span class="between" aria-hidden="true"><b>b</b><b>c</b><b>d</b><b>e</b></span><b>F</b></span><span class="end"><span><b>t</b><b>o</b></span><span><b>b</b><b>e</b></span></span></button><div class="zoom"><button id="out" aria-label="축소">−</button><button id="resetZoom" aria-label="원래 크기">100%</button><button id="in" aria-label="확대">+</button></div></section><header><a class="logo" href="#Cover"><i>SECOND IMPRESSIONS</i></a><nav id="nav"></nav><button id="find" aria-label="검색"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7.5"/><path d="M16 16L22 22"/></svg></button></header>
 <div id="search" hidden><input id="q" placeholder="작품명, 작가, 도시 또는 키워드 검색" type="search" aria-label="전체 기록 검색"><button id="cancel">닫기</button></div>
 <main></main><footer>SECOND IMPRESSIONS &nbsp; / &nbsp; John Jo <a href="#About">소개 · 이미지 출처</a></footer>
 <dialog aria-label="기록 보기"></dialog>

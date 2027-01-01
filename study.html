@@ -219,6 +219,20 @@ body:has(#feed:not([hidden])) header .global a{font-size:13px}
 .asm-lazy{display:flex;gap:30px;align-items:center;justify-content:center;min-height:300px;background:#f7f7f6}.asm-lazy img{width:210px;max-width:50%;object-fit:contain}.asm-lazy button{border:1px solid #ccc;background:#fff;padding:10px 14px;font-size:12px}
 @media(max-width:800px){.asm-body{grid-template-columns:1fr;gap:16px}.asm-canvas{height:clamp(340px,92vw,490px)}.asm-stage{min-height:340px}.asm-side{max-height:none}.asm-list{max-height:200px}.asm-foot{gap:8px}.asm-selection{min-height:0}.asm-lazy{min-height:240px;gap:10px}}
 
+
+:root{--chair-red:#f00019}
+body header,body header.booksHead{display:grid;grid-template-columns:minmax(0,1fr);height:auto;gap:0;padding:0 0 19px}
+body header>a:first-child{display:block;position:relative;isolation:isolate;padding:10px 0;margin-bottom:15px;font-size:16px;line-height:1.15;color:var(--ink,#222)}
+body header>a:first-child:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--band,white);box-shadow:0 0 0 100vmax var(--band,white);clip-path:inset(0 -100vmax)}
+body header>a:first-child span{display:inline!important;color:inherit;opacity:.8}
+body header .global{flex-wrap:wrap}
+body header .global a[aria-current]{text-decoration-color:var(--band,#111);text-decoration-thickness:3px;text-underline-offset:6px}
+.chairs figure.scaled{background:white}
+.chairs figure.scaled img{filter:grayscale(1) brightness(.53) contrast(32)}
+.chairs figure.scaled:after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--chair-red);mix-blend-mode:screen}
+.chairs a:is(:hover,:focus-visible) figure.scaled img{filter:none}
+.chairs a:is(:hover,:focus-visible) figure.scaled:after{display:none}
+@media(max-width:600px){body header>a:first-child{font-size:14px}}
 </style></head><body>
 <header><a onclick="if(location.hash==='#home')scrollTo(0,0)" href="#home">SECOND IMPRESSIONS<span>John Jo</span></a><div class="global"><a data-page="" href="#">Architecture</a><a data-page="map" href="#map">Map</a><a data-page="furniture" href="#furniture">Furniture</a><a data-page="exhibitions" href="#exhibitions">Exhibitions</a><a data-page="talks" href="#talks">Talks</a><a data-page="books" href="#books">Books</a><a data-page="objects" href="#objects">Objects</a><a data-page="search" href="#search">Search</a></div></header>
 <nav><div><span id="label">Architecture</span>　<small id="count" aria-live="polite"></small></div><section aria-label="Display"></section><aside>Grid <button aria-label="열 줄이기">–</button><button aria-label="열 늘리기">+</button></aside></nav>
@@ -1091,6 +1105,10 @@ function homeView(){
 
 function siteNav(){
  const key=custom().category?(custom().category==='Architecture'?'':custom().category.toLowerCase()):atHome()?'home':searching()?'search':objectPath()?'objects':isSeat()?'furniture':isBooks()?location.hash.split('/')[0].slice(1):location.hash==='#map'?'map':'';
+ const band={'':'#111111',map:'#111111',furniture:'var(--chair-red)',exhibitions:'#1543ee',talks:'#68cbff',books:'#8535d4',objects:'#27bf60'}[key];
+ const head=q('header');
+ head.style.setProperty('--band',band||'white');
+ head.style.setProperty('--ink',!band||['talks','objects'].includes(key)?'#111':'white');
  for(const a of document.querySelectorAll('header [data-page]')){if(a.dataset.page===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 

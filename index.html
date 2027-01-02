@@ -188,7 +188,7 @@ dialog.reader{--top:58px;--gap:20px}
 .enter .end{right:5%;bottom:6%;font-size:.48em;letter-spacing:-.066em;gap:.22em}
 .enter .end>span{display:flex}
 .enter b{font:inherit;display:block;transition:transform .32s;transform-origin:center 75%}
-.enter .between{display:flex;align-items:baseline;justify-content:space-around;position:relative;width:0;opacity:0;font-size:.16em;letter-spacing:0;font-weight:400;transition:width 3s linear,opacity 1.5s linear;overflow:hidden;line-height:1.22}
+.enter .between{display:flex;align-items:baseline;justify-content:space-around;position:relative;width:0;opacity:0;font-size:.16em;letter-spacing:0;font-weight:400;transition:width 6s linear,opacity 1.5s linear;overflow:hidden;line-height:1.22}
 .enter .between:after{content:'';position:absolute;bottom:.17em;left:0;width:100%;height:max(1px,.035em);background:currentColor}
 .enter .af:is(:hover,:focus-within) .between,.enter:focus-visible .between{width:47vw;opacity:.46;transition-delay:0s,0s}
 .enter b:hover{transform:scale(1.07)}
@@ -203,7 +203,7 @@ dialog.reader{--top:58px;--gap:20px}
 .enter .end>span{gap:.065em}
 .enter .between{margin:0 -.203125em;align-items:flex-end;padding-bottom:.13em}
 .enter .between:after{bottom:0}
-.enter b.glyph{display:block;position:relative;width:.74em;height:1em;transition:transform 1.5s ease-in-out,color 1.2s ease-in-out;transform-origin:center}
+.enter b.glyph{display:block;position:relative;width:.74em;height:1em;transition:transform .28s,color .22s;transform-origin:center}
 .glyph i{position:absolute;display:block;background:currentColor;pointer-events:none}
 .glyph .left{inset:0 auto 0 0;width:20%;background:linear-gradient(90deg,currentColor 40%,transparent 40% 56%,currentColor 56%)}
 .glyph .right{inset:0 0 0 auto;width:19%}
@@ -217,13 +217,13 @@ dialog.reader{--top:58px;--gap:20px}
 @media(max-aspect-ratio:3/4){.enter .end{font-size:.64em}}
 
 #cover button.enter{--size:min(18.8vw,39svh);font-size:var(--size)}
-.enter .end{font-size:1em;top:7%;bottom:auto;right:calc(95% - 4.765em);gap:.065em;transform-origin:100% 0;transition:top 3s linear,right 3s linear,transform 3s linear,gap 3s linear}
+.enter .end{font-size:1em;top:7%;bottom:auto;right:calc(95% - 4.765em);gap:.065em;transform-origin:100% 0;transition:top 6s linear,right 6s linear,transform 6s linear,gap 6s linear}
 .enter:is(:has(.af:hover),:focus-visible) .end{top:calc(93% - .56em);right:5%;transform:scale(.56);gap:.28em}
 .enter .af:hover .between,.enter:focus-visible .between{width:calc(90vw - 1.545 * var(--size))}
 .enter .between{overflow:hidden}
 @media(hover:none) and (prefers-reduced-motion:no-preference){
-.enter .end{animation:arrive 3s linear 1.4s both}
-.enter .between{animation:unfold 3s linear 1.4s both}
+.enter .end{animation:arrive 6s linear 1.4s both}
+.enter .between{animation:unfold 6s linear 1.4s both}
 @keyframes arrive{from{top:7%;right:calc(95% - 4.765em);transform:scale(1);gap:.065em}to{top:calc(93% - .56em);right:5%;transform:scale(.56);gap:.28em}}
 @keyframes unfold{from{width:0;opacity:0}to{width:calc(90vw - 1.545 * var(--size));opacity:.46}}
 }

@@ -188,7 +188,7 @@ dialog.reader{--top:58px;--gap:20px}
 .enter .end{right:5%;bottom:6%;font-size:.48em;letter-spacing:-.066em;gap:.22em}
 .enter .end>span{display:flex}
 .enter b{font:inherit;display:block;transition:transform .32s;transform-origin:center 75%}
-.enter .between{display:flex;align-items:baseline;justify-content:space-around;position:relative;width:0;opacity:0;font-size:.16em;letter-spacing:0;font-weight:400;transition:width .65s cubic-bezier(.2,.75,.18,1),opacity .3s;overflow:hidden;line-height:1.22}
+.enter .between{display:flex;align-items:baseline;justify-content:space-around;position:relative;width:0;opacity:0;font-size:.16em;letter-spacing:0;font-weight:400;transition:width 1.5s ease-in-out,opacity .8s ease-in-out;overflow:hidden;line-height:1.22}
 .enter .between:after{content:'';position:absolute;bottom:.17em;left:0;width:100%;height:max(1px,.035em);background:currentColor}
 .enter .af:is(:hover,:focus-within) .between,.enter:focus-visible .between{width:47vw;opacity:.46;transition-delay:0s,.12s}
 .enter b:hover{transform:scale(1.07)}
@@ -217,13 +217,13 @@ dialog.reader{--top:58px;--gap:20px}
 @media(max-aspect-ratio:3/4){.enter .end{font-size:.64em}}
 
 #cover button.enter{--size:min(18.8vw,39svh);font-size:var(--size)}
-.enter .end{font-size:1em;top:7%;bottom:auto;right:calc(95% - 4.765em);gap:.065em;transform-origin:100% 0;transition:top .64s cubic-bezier(.2,.72,.18,1),right .64s,transform .64s,gap .64s}
+.enter .end{font-size:1em;top:7%;bottom:auto;right:calc(95% - 4.765em);gap:.065em;transform-origin:100% 0;transition:top 1.5s ease-in-out,right 1.5s ease-in-out,transform 1.5s ease-in-out,gap 1.5s ease-in-out}
 .enter:is(:has(.af:hover),:focus-visible) .end{top:calc(93% - .56em);right:5%;transform:scale(.56);gap:.28em}
 .enter .af:hover .between,.enter:focus-visible .between{width:calc(90vw - 1.545 * var(--size))}
 .enter .between{overflow:hidden}
 @media(hover:none) and (prefers-reduced-motion:no-preference){
-.enter .end{animation:arrive 1s 1.4s both}
-.enter .between{animation:unfold 1s 1.4s both}
+.enter .end{animation:arrive 1.5s ease-in-out 1.4s both}
+.enter .between{animation:unfold 1.5s ease-in-out 1.4s both}
 @keyframes arrive{from{top:7%;right:calc(95% - 4.765em);transform:scale(1);gap:.065em}to{top:calc(93% - .56em);right:5%;transform:scale(.56);gap:.28em}}
 @keyframes unfold{from{width:0;opacity:0}to{width:calc(90vw - 1.545 * var(--size));opacity:.46}}
 }
